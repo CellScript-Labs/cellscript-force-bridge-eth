@@ -1,0 +1,230 @@
+{
+  "cases": 100,
+  "accepted": 37,
+  "rejected": 63,
+  "exit_differences": 63,
+  "source": {
+    "rust": {
+      "files": 20,
+      "bytes": 40738,
+      "lines": 1092
+    },
+    "cellscript": {
+      "files": 2,
+      "bytes": 15767,
+      "lines": 384
+    }
+  },
+  "entries": {
+    "bridge": {
+      "accepted": 6,
+      "rejected": 16,
+      "proof_records": 47,
+      "context_reads": 12,
+      "rust": {
+        "bytes": 50096,
+        "occupied_ckb": 50137,
+        "accepted_cycles": 1134878,
+        "rejected_cycles": 3238454,
+        "max_vm_stack": 3168,
+        "max_sum_vm_touched": 589824,
+        "max_parent_stack": 3168,
+        "max_parent_touched": 589824
+      },
+      "rust_data2": {
+        "accepted_cycles": 1134534,
+        "rejected_cycles": 3236025,
+        "max_vm_stack": 3168,
+        "max_sum_vm_touched": 589824,
+        "max_parent_stack": 3168,
+        "max_parent_touched": 589824
+      },
+      "native": {
+        "bytes": 16728,
+        "occupied_ckb": 16769,
+        "additional_proof_ckb": 0,
+        "accepted_cycles": 215646,
+        "rejected_cycles": 409127,
+        "max_vm_stack": 6288,
+        "max_sum_vm_touched": 28672,
+        "max_parent_stack": 6288,
+        "max_parent_touched": 28672
+      }
+    },
+    "light": {
+      "accepted": 5,
+      "rejected": 5,
+      "proof_records": 12,
+      "context_reads": 4,
+      "rust": {
+        "bytes": 33712,
+        "occupied_ckb": 33753,
+        "accepted_cycles": 332483,
+        "rejected_cycles": 908009,
+        "max_vm_stack": 2800,
+        "max_sum_vm_touched": 573440,
+        "max_parent_stack": 2800,
+        "max_parent_touched": 573440
+      },
+      "rust_data2": {
+        "accepted_cycles": 332472,
+        "rejected_cycles": 907111,
+        "max_vm_stack": 2800,
+        "max_sum_vm_touched": 573440,
+        "max_parent_stack": 2800,
+        "max_parent_touched": 573440
+      },
+      "native": {
+        "bytes": 3432,
+        "occupied_ckb": 3473,
+        "additional_proof_ckb": 0,
+        "accepted_cycles": 25532,
+        "rejected_cycles": 27543,
+        "max_vm_stack": 2880,
+        "max_sum_vm_touched": 12288,
+        "max_parent_stack": 2880,
+        "max_parent_touched": 12288
+      }
+    },
+    "native_recipient": {
+      "accepted": 4,
+      "rejected": 4,
+      "proof_records": 21,
+      "context_reads": 8,
+      "rust": {
+        "bytes": 58288,
+        "occupied_ckb": 58329,
+        "accepted_cycles": 984894,
+        "rejected_cycles": 995488,
+        "max_vm_stack": 3104,
+        "max_sum_vm_touched": 598016,
+        "max_parent_stack": 3104,
+        "max_parent_touched": 598016
+      },
+      "rust_data2": {
+        "accepted_cycles": 984480,
+        "rejected_cycles": 994875,
+        "max_vm_stack": 3104,
+        "max_sum_vm_touched": 598016,
+        "max_parent_stack": 3104,
+        "max_parent_touched": 598016
+      },
+      "native": {
+        "bytes": 16128,
+        "occupied_ckb": 16169,
+        "additional_proof_ckb": 0,
+        "accepted_cycles": 153888,
+        "rejected_cycles": 138778,
+        "max_vm_stack": 7760,
+        "max_sum_vm_touched": 28672,
+        "max_parent_stack": 7760,
+        "max_parent_touched": 28672
+      }
+    },
+    "recipient": {
+      "accepted": 7,
+      "rejected": 12,
+      "proof_records": 21,
+      "context_reads": 8,
+      "rust": {
+        "bytes": 58288,
+        "occupied_ckb": 58329,
+        "accepted_cycles": 1482484,
+        "rejected_cycles": 2708387,
+        "max_vm_stack": 3104,
+        "max_sum_vm_touched": 598016,
+        "max_parent_stack": 3104,
+        "max_parent_touched": 598016
+      },
+      "rust_data2": {
+        "accepted_cycles": 1481884,
+        "rejected_cycles": 2706524,
+        "max_vm_stack": 3104,
+        "max_sum_vm_touched": 598016,
+        "max_parent_stack": 3104,
+        "max_parent_touched": 598016
+      },
+      "native": {
+        "bytes": 16128,
+        "occupied_ckb": 16169,
+        "additional_proof_ckb": 0,
+        "accepted_cycles": 231855,
+        "rejected_cycles": 338049,
+        "max_vm_stack": 7760,
+        "max_sum_vm_touched": 28672,
+        "max_parent_stack": 7760,
+        "max_parent_touched": 28672
+      }
+    },
+    "simple": {
+      "accepted": 7,
+      "rejected": 4,
+      "proof_records": 14,
+      "context_reads": 4,
+      "rust": {
+        "bytes": 33712,
+        "occupied_ckb": 33753,
+        "accepted_cycles": 700473,
+        "rejected_cycles": 594436,
+        "max_vm_stack": 2560,
+        "max_sum_vm_touched": 573440,
+        "max_parent_stack": 2560,
+        "max_parent_touched": 573440
+      },
+      "rust_data2": {
+        "accepted_cycles": 700442,
+        "rejected_cycles": 594240,
+        "max_vm_stack": 2560,
+        "max_sum_vm_touched": 573440,
+        "max_parent_stack": 2560,
+        "max_parent_touched": 573440
+      },
+      "native": {
+        "bytes": 2432,
+        "occupied_ckb": 2473,
+        "additional_proof_ckb": 0,
+        "accepted_cycles": 43918,
+        "rejected_cycles": 19662,
+        "max_vm_stack": 2704,
+        "max_sum_vm_touched": 12288,
+        "max_parent_stack": 2704,
+        "max_parent_touched": 12288
+      }
+    },
+    "unlock": {
+      "accepted": 8,
+      "rejected": 22,
+      "proof_records": 74,
+      "context_reads": 12,
+      "rust": {
+        "bytes": 136112,
+        "occupied_ckb": 136153,
+        "accepted_cycles": 7924724,
+        "rejected_cycles": 21521306,
+        "max_vm_stack": 7472,
+        "max_sum_vm_touched": 679936,
+        "max_parent_stack": 7472,
+        "max_parent_touched": 679936
+      },
+      "rust_data2": {
+        "accepted_cycles": 7916778,
+        "rejected_cycles": 21500029,
+        "max_vm_stack": 7472,
+        "max_sum_vm_touched": 679936,
+        "max_parent_stack": 7472,
+        "max_parent_touched": 679936
+      },
+      "native": {
+        "bytes": 24992,
+        "occupied_ckb": 25033,
+        "additional_proof_ckb": 136153,
+        "accepted_cycles": 8846525,
+        "rejected_cycles": 4437581,
+        "max_vm_stack": 8560,
+        "max_sum_vm_touched": 720896,
+        "max_parent_stack": 8560,
+        "max_parent_touched": 40960
+      }
+    }
+  }
+}

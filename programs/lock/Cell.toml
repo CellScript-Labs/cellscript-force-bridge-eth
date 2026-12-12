@@ -1,0 +1,29 @@
+[package]
+cellscript_version = "=0.33.0-alpha.2"
+name = "force-bridge-lock"
+version = "0.1.0"
+edition = "2027"
+entry = "src/main.cell"
+
+[dependencies]
+
+[build]
+target = "riscv64-elf"
+target_profile = "ckb"
+
+[[deploy.ckb.trusted_external_verifiers]]
+schema = "cellscript-trusted-external-verifier-v1"
+name = "eth-proof"
+scope = "helper:authenticate"
+operation = "spawn-wait"
+adapter = "hex4-v1"
+code_hash = "7a80a70d5cad639e4ad86ccb7bbc2228544faeea8cc317a3390f20388c2865d3"
+hash_type = "data"
+source_identity = "nervosnetwork/force-bridge-eth a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675 eth-bridge-lockscript"
+applicability = "Mint only. Original devnet Lock reads its own group witness and ignores argv."
+trust_basis = "Full upstream Lock including eth-spv-lib. Rebuild with scripts/upstream.sh and check the data hash."
+guarantees = ["Check the header SMT commitment and receipt trie", "Check the associated Locked log and enforce original Lock rules"]
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"

@@ -1,0 +1,47 @@
+# CellScript feedback register
+
+All rows refer to the [published compiler](compiler.rev) unless explicitly marked [research](research/admission/compiler.rev). Reproduce the public measurements with `./scripts/check.sh`. [VM rows](docs/results.json), [compiler records](docs/compiler.json), [metrics](docs/metrics.json) and [research admission](research/admission/evidence.json) provide the underlying observations. The decisions below separate interoperability requests from observed compiler behavior.
+
+## FB-01 · P1 · Parameterless external verifier entry
+
+**Reproduce** by following `authenticate` in [the Lock](programs/lock/src/main.cell) and selecting `unlock/complete`. The original Lock reads its witness from the transaction and ignores argv. The available trusted hex4 adapter uses four nonempty arguments. The current call supplies four one-byte zero values and pins the complete Lock by its CKB data hash.
+
+A protocol-independent adapter for a no-argv verifier could eliminate the filler payload. It should retain pre-call identity checks, the explicit trust boundary and rejection on either a syscall failure or a nonzero child exit. The native Lock costs 1,467,794 cycles for this mint versus 1,265,058 for the same Rust program selected under Data2. This gap includes duplicate settlement logic and process startup. The isolated price of argv encoding is unknown. A proof-only verifier would be a separate upstream artifact with its own review and hash.
+
+## FB-02 · P1 · Failure identity and verifier propagation
+
+**Reproduce** with `unlock/root`, `unlock/smt`, `unlock/receipt_leaf`, `recipient/sum_overflow`, `bridge/wrong_first` and `bridge/fee_short`. Rust returns −1 for all 63 negative cases. The native exits are 5 for 55 cases, 1 for three child rejections, 3 for three short reads, 44 for one missing Type and 49 for one checked overflow. The missing-verifier control separately exits 5 without spawning.
+
+Every sampled failure remains a rejection. The functional acceptance criterion permits these differences. A legacy SDK seeking stable error identities needs explicit mapping of implicit reads, arithmetic and verifier exits. Preserve the distinction between child refusal and VM execution failure. This is evidence for [Failure ABI #143](https://github.com/CellScript-Labs/CellScript/issues/143), with no request for a protocol-specific numbering rule.
+
+## FB-03 · P1 · Stack cost of packed data and multiword checks
+
+**Reproduce** by comparing both recipient actions in [the Type package](programs/types/src/main.cell) with their Rust Data2 controls. The maximum observed stack grows from 3,104 to 7,760 bytes despite the executable shrinking from 58,288 to 16,128 bytes. The bridge Type grows from 3,168 to 6,288 stack bytes. The Lock parent reaches 8,560 bytes. This is a cross-implementation performance gap. The data do not establish a regression between compiler revisions.
+
+A useful next experiment would vary inlining and scratch-slot reuse in isolation on the same compiler and same fixtures. Report peak stack and any new bounds checks beside code size. Keep the fully checked u128 sums, packed Script bytes and script hashes unchanged.
+
+## FB-04 · P2 · Reusing historical byte layouts
+
+**Reproduce** by comparing the identical `envelope`, `payload`, `word` and token helpers in the two packages. The implementation uses checked source-specific byte views, manual Molecule offsets and a fixed packed structure for the 125-byte owner preimage. Both groups read the same WitnessArgs field. The summary script asserts the shared helper text remains equal.
+
+The authoring cost is repeated offset and boundary logic. A reusable validated view that retains the source and offsets across helper calls would be useful. Evaluate this on an explicit length-prefixed field, a second optional field and a large receipt payload. Preserve the physical witness and independent read contracts. No universal witness writer or schema inference is needed for this case. Related design discussion is [#144](https://github.com/CellScript-Labs/CellScript/issues/144).
+
+## FB-05 · P1 · Deployment identity across compilers
+
+**Reproduce** with [the dual-mode study](research/admission/README.md). The same package sources produce different ELF digests on five of six entries. For example, `unlock` moves from 24,992 to 24,272 bytes and `recipient` from 16,128 to 15,800. Light keeps its hash. The research receipts use a separate deployment and new signatures.
+
+A release comparison should surface downstream script arguments, sUDT owner changes and dependent light identities before a migration. A code-size improvement may create a distinct asset namespace. Changing a hash in an already signed transaction is invalid. This is a migration tooling request. The two deployments each pass their own replay checks.
+
+## FB-06 · P2 · External-only transaction reporting
+
+**Reproduce** from the seven original-only steps in [the admission report](research/admission/evidence.json). Both assurance paths require at least one native artifact. All seven old-only steps succeed on the local node and are rejected at the bundle entry gate. All 14 mixed and native steps are admitted and materialize exactly. The mint Recipe binds a native Lock and Type to the same physical input without a writer conflict.
+
+Keep the assurance boundary. Report external-only transport separately from artifact admission so that successful legacy execution is visible. No standalone checker false positive was observed.
+
+## Tooling control outside CellScript
+
+[The host study](docs/METHOD.md) distinguishes a pinned fixture identity from old Cargo path-dependent artifact identity. Both were reproducible in Rust-only builds. They are excluded from CellScript defect counts. The archived [historical replay](scripts/historical.sh) checks 3/7 and 7/7 separately.
+
+## FB-07 · P3 · Host compiler deprecation
+
+Run `./scripts/replay-signed.sh` with the pinned node lockfile. The compiler at `src/cli/commands.rs:1402` emits a deprecated `GenericArray::as_slice` warning in a digest comparison. The host build and tests still pass. This also appears in Unique Cell and Combine Lock. Replace the deprecated access with a borrowed slice while preserving the digest comparison and verify on all three consumers.

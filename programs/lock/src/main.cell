@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: MIT
+// Independent CKB settlement checks for the devnet Locked event.
+// The original proof verifier is a separate, fail-closed CKB process.
+module force_bridge::settlement;
+
+// The pinned devnet sUDT uses Data and the bridge Lock hash as raw args.
+private fn token_hash(owner: Hash) -> Hash {
+    let code = Hash::from_bytes(b"\xe1\xe3\x54\xd6\xd6\x43\xad\x42\x72\x4d\x40\x96\x7e\x33\x49\x84\x53\x4e\x03\x67\x40\x5c\x5a\xe4\x2a\x9d\x7d\x63\xd7\x7d\xf4\x19");
+    let token = script::new(code, 0, script::args(owner.0));
+    return Hash::from_bytes(script::hash(token).0);
+}
+
+private fn is_token(index: u64, token: Hash) -> bool {
+    let item = source::output(index);
+    return ckb::cell_has_type(item) && ckb::cell_type_hash(item) == token;
+}
+
+private fn amount(index: u64) -> u128 {
+    let item = source::output(index);
+    let hi = ckb::cell_data_u64_le(item, 8) as u128;
+    return hi * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 0) as u128;
+}
+
+private fn word(offset: u64) -> u64 {
+    return witness::u32_le(source::group_input(0), offset);
+}
+
+private fn payload(start: u64, end: u64) -> bool {
+    return end >= start + 4 && word(start) == end - start - 4;
+}
+
+// Both groups read exactly WitnessArgs.lock. Keep both optional Type fields.
+private fn envelope() -> bool {
+    let size = witness::size(source::group_input(0));
+    if size < 53 || word(0) != size || word(4) != 16 { return false; }
+    let end = word(8);
+    let other = word(12);
+    if end < 53 || end > other || other > size { return false; }
+    if end < other && !payload(end, other) { return false; }
+    if other < size && !payload(other, size) { return false; }
+    if !payload(16, end) || word(20) != end - 20 { return false; }
+    if word(24) != 20 || word(28) != 21 { return false; }
+    let indices = 20 + word(32);
+    let merkle = 20 + word(36);
+    return indices <= merkle && merkle <= end && payload(41, indices)
+        && payload(indices, merkle) && payload(merkle, end);
+}
+
+// Decode only the RLP coordinates needed for local policy. Canonical
+// Ethereum header, log and trie validation remain with the proof process.
+private fn octet(at: u64) -> u64 {
+    return witness::byte(source::group_input(0), at);
+}
+
+private fn big(at: u64, count: u64) -> u64 {
+    let mut value: u64 = 0;
+    for i in 0..count {
+        value = value * 256 + octet(at + i);
+    }
+    return value;
+}
+
+private fn body(at: u64) -> u64 {
+    let tag = octet(at);
+    if tag < 128 { return at; }
+    if tag <= 183 { return at + 1; }
+    if tag < 192 { return at + 1 + tag - 183; }
+    if tag <= 247 { return at + 1; }
+    return at + 1 + tag - 247;
+}
+
+private fn following(at: u64) -> u64 {
+    let tag = octet(at);
+    if tag < 128 { return at + 1; }
+    if tag <= 183 { return at + 1 + tag - 128; }
+    if tag < 192 { return body(at) + big(at + 1, tag - 183); }
+    if tag <= 247 { return at + 1 + tag - 192; }
+    return body(at) + big(at + 1, tag - 247);
+}
+
+private fn field(list: u64, index: u64) -> u64 {
+    let mut cursor = body(list);
+    for i in 0..index { cursor = following(cursor); }
+    return cursor;
+}
+
+private fn address_matches(raw: u64, offset: u64) -> bool {
+    let item = source::group_input(0);
+    for i in 0..20 {
+        if ckb::cell_lock_u8(item, 53 + offset + i) != octet(raw + i) { return false; }
+    }
+    return true;
+}
+
+private fn anchored(dep: u64, header: u64) -> bool {
+    let input = source::group_input(0);
+    let cell = source::cell_dep(dep);
+    if ckb::cell_lock_size(input) != 125 || ckb::cell_data_size(cell) != 48 { return false; }
+    if !ckb::cell_has_type(cell) { return false; }
+    let identity = ckb::cell_type_hash(cell).0;
+    for i in 0..32 {
+        if ckb::cell_lock_u8(input, 93 + i) != identity[i] as u64 { return false; }
+    }
+    let number = field(header, 8);
+    let start = body(number);
+    let width = following(number) - start;
+    return width <= 8 && big(start, width) <= ckb::cell_data_u64_le(cell, 40);
+}
+
+// The trusted verifier enforces the full ABI word widths. Read the low
+// 64 bits of bounded offsets and both halves of u128 amounts here.
+private fn argument(data: u64, slot: u64) -> u64 {
+    return data + big(data + 32 * slot + 24, 8);
+}
+
+private fn quantity(at: u64) -> u128 {
+    let high = big(at + 16, 8) as u128;
+    return high * 4294967296 * 4294967296 + big(at + 24, 8) as u128;
+}
+
+private fn replay_bound(at: u64) -> bool {
+    if big(at + 24, 8) != 36 { return false; }
+    let tx = Hash::from_bytes(witness::bytes32(source::group_input(0), at + 32));
+    let index = word(at + 64);
+    let inputs = ckb::cell_count(source::input(0));
+    for i in 0..inputs {
+        let item = source::input(i);
+        if ckb::input_out_point_tx_hash(item) == tx && ckb::input_out_point_index(item) as u64 == index {
+            return true;
+        }
+    }
+    return false;
+}
+
+private fn pay(data: u64, token: Hash) -> bool {
+    let locked = quantity(data);
+    let fee = quantity(data + 32);
+    if locked < fee || !replay_bound(argument(data, 3)) { return false; }
+    let at = argument(data, 2);
+    let extra = argument(data, 4);
+    let witness = source::group_input(0);
+    let recipient = witness::blake2b_span(witness, at + 32, big(at + 24, 8));
+    let size = big(extra + 24, 8);
+    let mut minted: u128 = 0;
+    let mut received: u128 = 0;
+    let outputs = ckb::cell_count(source::output(0));
+    for i in 0..outputs {
+        if is_token(i, token) {
+            let value = amount(i);
+            minted += value;
+            let item = source::output(i);
+            if ckb::cell_lock_hash(item) == recipient {
+                if received != 0 || ckb::cell_data_size(item) != size + 16 { return false; }
+                if size != 0 && ckb::cell_data_blake2b_span(item, 16, size) != witness::blake2b_span(witness, extra + 32, size) {
+                    return false;
+                }
+                received = value;
+            }
+        }
+    }
+    return minted == locked && received >= locked - fee;
+}
+
+private fn settlement(token: Hash) -> bool {
+    // Bytes in MintTokenWitness.spv_proof start at absolute byte 45.
+    let proof = 45;
+    let indices = 20 + word(32);
+    if word(indices) != 1 || word(proof) != word(41) || word(proof + 4) != 24 { return false; }
+    let header = proof + word(proof + 16) + 4;
+    if !anchored(octet(indices + 4), header) { return false; }
+    let receipt = proof + word(proof + 12) + 4;
+    let logs = field(receipt, 3);
+    let log = field(logs, witness::u64_le(source::group_input(0), proof + 24));
+    let address = body(log);
+    if !address_matches(body(address), 0) { return false; }
+    let topics = following(address);
+    let event = following(topics);
+    // A topic encodes a 32-byte word in 33 bytes. Token is penultimate.
+    if !address_matches(event - 53, 20) { return false; }
+    return pay(body(event), token);
+}
+
+private fn authenticate() -> bool {
+    let code = Hash::from_bytes(b"\x7a\x80\xa7\x0d\x5c\xad\x63\x9e\x4a\xd8\x6c\xcb\x7b\xbc\x22\x28\x54\x4f\xae\xea\x8c\xc3\x17\xa3\x39\x0f\x20\x38\x8c\x28\x65\xd3");
+    let deps = ckb::cell_count(source::cell_dep(0));
+    for i in 0..deps {
+        if ckb::cell_data_hash_field(source::cell_dep(i)) == code {
+            // The upstream entry reads the original witness, ignoring argv.
+            let unused: Vec<u8> = [0, 0, 0, 0];
+            ckb::trusted_spawn_wait_cell_dep_hex4(i, Hash::from_bytes(b"\x7a\x80\xa7\x0d\x5c\xad\x63\x9e\x4a\xd8\x6c\xcb\x7b\xbc\x22\x28\x54\x4f\xae\xea\x8c\xc3\x17\xa3\x39\x0f\x20\x38\x8c\x28\x65\xd3"), unused, 1, 1, 1, 1);
+            return true;
+        }
+    }
+    return false;
+}
+
+public lock unlock() {
+    require envelope();
+    let token = token_hash(ckb::current_script_hash());
+    if octet(40) == 0 {
+        require settlement(token);
+        require authenticate();
+    } else {
+        let outputs = ckb::cell_count(source::output(0));
+        for i in 0..outputs { require !is_token(i, token); }
+    }
+    true
+}

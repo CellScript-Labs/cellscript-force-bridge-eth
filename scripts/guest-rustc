@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Cargo 1.49 derives -C metadata from each path dependency's absolute
+# location. Freeze only these crate disambiguators from the reference build.
+# Leave Cargo's own artifact filenames and every guest source untouched.
+set -euo pipefail
+rustc=$1
+shift
+args=("$@")
+if [[ ${args[0]:-} == --crate-name ]]; then
+  case "${args[1]}" in
+    contracts_helper) tag=e53bcd19b31363bb ;;
+    eth_spv_lib) tag=47e4989ab507c6d8 ;;
+    force_eth_types) tag=7482173d170230d3 ;;
+    eth_bridge_lockscript_lib) tag=063502f22757ad3d ;;
+    eth_bridge_typescript_lib) tag=a4acb27a1adf346e ;;
+    eth_light_client_typescript_lib) tag=63c248de021c59b3 ;;
+    eth_recipient_typescript_lib) tag=4cd9ef711f163fd6 ;;
+    simple_eth_bridge_typescript_lib) tag=8376500a2ed6aa12 ;;
+    eth_bridge_lockscript) tag=1fa2da86d19275a9 ;;
+    eth_bridge_typescript) tag=fddb744f3538dbfc ;;
+    eth_light_client_typescript) tag=4ebc1b12b002b3fd ;;
+    eth_recipient_typescript) tag=5910229c7a31083b ;;
+    simple_eth_bridge_typescript) tag=f8989a9c04327cea ;;
+    *) exec "$rustc" "$@" ;;
+  esac
+  found=0
+  for i in "${!args[@]}"; do
+    if [[ ${args[i]} == metadata=* ]]; then
+      args[i]="metadata=$tag"
+      found=1
+    fi
+  done
+  [[ $found == 1 ]] || { echo "Missing Cargo disambiguator for ${args[1]}" >&2; exit 1; }
+fi
+exec "$rustc" "${args[@]}"

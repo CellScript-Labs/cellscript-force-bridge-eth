@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+name: Reproduce
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y clang libclang-dev llvm pkg-config libssl-dev
+      - run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt,clippy
+      - run: ./scripts/check.sh
+      - run: ./scripts/replay-signed.sh
+      - run: CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0 cargo clippy --locked --manifest-path node/Cargo.toml --all-targets -- -D warnings
+      - run: CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0 cargo clippy --locked --all-targets -- -D warnings
+  historical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y clang libclang-dev llvm pkg-config build-essential perl
+      - run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt,clippy
+      - run: ./scripts/historical.sh
