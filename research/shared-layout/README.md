@@ -54,3 +54,7 @@ An earlier trial used the general range selector. Its conservative effects
 included group-input Cell data and Type Script reads. Restricting the
 envelope to the witness-specific predicate preserved the original read
 set. The comparison covers local VM behavior only.
+
+## Signed node follow-up
+
+[Local deployment and receipt replay](signed/) cover a separate run with the measured programs. The earlier VM comparison retains its original scope.
