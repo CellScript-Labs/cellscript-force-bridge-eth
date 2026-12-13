@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+module witness_args;
+
+// Decode a length-prefixed byte range in the first group witness.
+pub fn group_word(offset: u64) -> u64 {
+    return witness::u32_le(source::group_input(0), offset);
+}
+
+pub fn group_framed(start: u64, end: u64) -> bool {
+    return end >= start + 4 && group_word(start) == end - start - 4;
+}
+
+// Read only after checking the first group witness header.
+pub fn declared_lock_end() -> u64 { return group_word(8); }
+
+// Use the previously loaded group witness length for header and offset checks.
+pub fn invalid_group_header(length: u64, minimum: u64) -> bool {
+    return minimum > 4294967275 || length < 20 + minimum ||
+        group_word(0) != length || group_word(4) != 16;
+}
+
+pub fn invalid_lock_fields(length: u64, end: u64, minimum: u64) -> bool {
+    let other = group_word(12);
+    return minimum > 4294967275 || end < 20 + minimum || end > other || other > length ||
+        (end < other && !group_framed(end, other)) ||
+        (other < length && !group_framed(other, length)) ||
+        group_word(16) != end - 20;
+}

@@ -1,0 +1,46 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "force-bridge-types"
+version = "0.1.0"
+source_hash = "2bbce4fef6d4efd64a613c9e87c6e03003aa609c371dfd513b42eaac1b33af9c"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:8769a77bcf4c9fbf243db19b42c3e393f4bda0a353272fdda71dbc6709ad247d"
+
+[root.dependencies]
+force_layout = "force_layout@0.1.0|path:../layout|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"
+
+[dependencies."force_layout@0.1.0|path:../layout|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"]
+name = "force_layout"
+version = "0.1.0"
+source_hash = "4442ae733e236b05926ab12fab7009cb3e334714775ad99e46c0c942605cad2e"
+manifest_digest = "sha256:cf5a1db3df3610a05e40550a14a7b80043aef4ca1385b8a1a9499b311a8b3064"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[dependencies."force_layout@0.1.0|path:../layout|compiler=3d302e33332e302d616c7068612e32|env=default|features=default".source.Path]
+path = "../layout"
+
+[dependencies."force_layout@0.1.0|path:../layout|compiler=3d302e33332e302d616c7068612e32|env=inherit-by-chain-identity:root=646576:local=646576:chain=636b625f696e746567726174696f6e5f74657374:genesis=0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5|features=default"]
+name = "force_layout"
+version = "0.1.0"
+source_hash = "4442ae733e236b05926ab12fab7009cb3e334714775ad99e46c0c942605cad2e"
+manifest_digest = "sha256:cf5a1db3df3610a05e40550a14a7b80043aef4ca1385b8a1a9499b311a8b3064"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[dependencies."force_layout@0.1.0|path:../layout|compiler=3d302e33332e302d616c7068612e32|env=inherit-by-chain-identity:root=646576:local=646576:chain=636b625f696e746567726174696f6e5f74657374:genesis=0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5|features=default".source.Path]
+path = "../layout"
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"
+
+[environments.dev.dependencies]
+force_layout = "force_layout@0.1.0|path:../layout|compiler=3d302e33332e302d616c7068612e32|env=inherit-by-chain-identity:root=646576:local=646576:chain=636b625f696e746567726174696f6e5f74657374:genesis=0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5|features=default"

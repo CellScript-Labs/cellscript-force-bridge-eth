@@ -80,3 +80,12 @@ the same source closure as the signed artifact. A lock for the earlier
 source failed with E2610. Regenerating the dependency-free locks once
 and verifying the resulting ELF and metadata in both modes allows
 reproduction without changing the earlier evidence.
+
+## FB-04 follow-up at ac132ff69
+
+The [group witness replay](research/checked-envelope/) keeps both validators
+on a single layout dependency. Reusing the validated end and folding literal
+width guards removed the previous per-case regressions on the 100 matched
+inputs. The negative verifier control, a fresh isolated deployment and both
+SDK policies were replayed. This result applies to the staged group parser.
+The general field selector still has a wider read set.
