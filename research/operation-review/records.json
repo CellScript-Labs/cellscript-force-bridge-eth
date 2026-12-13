@@ -1,0 +1,80 @@
+[
+  {
+    "entry": "programs_lock-unlock",
+    "sha256": "95d4cd44390cebfad9f1b647f0d70314395a16cc59431cb84bee9c2610664f97",
+    "bytes": 23312,
+    "artifact": "5bf3e76ae70917c8e3b59426bc5e68970abb363c03e53fc83200bf5a91ee8e71",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 91,
+    "plan": "320e55e9132d605fad84eb9d14828dc606c52076fad4e66ec3bc887be34d90b3",
+    "sites": [],
+    "passed": 3,
+    "skipped": 9
+  },
+  {
+    "entry": "programs_types-light",
+    "sha256": "307b8af77ec2da152752966c71150b1f169dade0502a482c2962d9ff3f12176f",
+    "bytes": 3360,
+    "artifact": "63a0119ee9f35160c17e2bad7502bc7e8a6673b00229f4540b580b11216361d8",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 12,
+    "plan": "51b927b4bcd23380fc0c770b96d2ae768c50f58fe08bcea578d99b00caba018f",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "programs_types-simple",
+    "sha256": "0422355bfe891eb390058521ba8babe8e772cabba0db6274fea1f7fb657feb27",
+    "bytes": 2376,
+    "artifact": "8c528b205e494c9284e55fe8adc04f7cc6cc12809ca3ca7cbbb292cd3b721083",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 12,
+    "plan": "2bed6e93cdca76a0478cffb1fbc380f52079fde11b7b6704c57a58e4821c66d7",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "programs_types-bridge",
+    "sha256": "e011a79074c29b30c34b481e16c85b4591ab44dfa5e313c3ec0dba820a6081d0",
+    "bytes": 16720,
+    "artifact": "77bcc91214c7bfe9383db621a36c46b79c81db84d6438440fa3cd8015e30421b",
+    "sameAsMigration": true,
+    "bytesDelta": 0,
+    "plans": 43,
+    "plan": "4b6277857ffb6a77c590122fe6b57eb84173e7086888bc7292af90a1563738a7",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "programs_types-recipient",
+    "sha256": "d011096ad28a6f1dd07b4a48d2c8dd44109be00116084c0b920c657c05674361",
+    "bytes": 15616,
+    "artifact": "bafdbda3a6d81184326e1c6431f26ccfaad5cc26f43f3c7080c944dda525f739",
+    "sameAsMigration": false,
+    "bytesDelta": -40,
+    "plans": 18,
+    "plan": "dc917d91250686debc8cf4aa1b2d170a1ed23ad00136a34a553549a915d6826e",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  },
+  {
+    "entry": "programs_types-native_recipient",
+    "sha256": "96a31844ce24d74eddb18a73ceb0afa0a304cc9ec0ad7e64aafb9dba30bab589",
+    "bytes": 15616,
+    "artifact": "a8173dcd9caa483921453d27fdc2bb49ad77c30ec37116e17cf4e548f8e3c214",
+    "sameAsMigration": false,
+    "bytesDelta": -40,
+    "plans": 18,
+    "plan": "dc917d91250686debc8cf4aa1b2d170a1ed23ad00136a34a553549a915d6826e",
+    "sites": [],
+    "passed": 10,
+    "skipped": 2
+  }
+]
