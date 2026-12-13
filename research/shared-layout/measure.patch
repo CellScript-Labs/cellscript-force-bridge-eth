@@ -1,0 +1,11 @@
+--- a/tests/pair.rs
++++ b/tests/pair.rs
+@@ -341 +341,2 @@
+-        let dep = self.ctx.create_cell(tx_cell(&actor, Some(&light), 1000), proof.data.into());
++        let dep = point(99);
++        self.ctx.create_cell_with_out_point(dep.clone(), tx_cell(&actor, Some(&light), 1000), proof.data.into());
+@@ -461 +462,3 @@
+-    json!({"exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),
++    json!({"tx_sha256":sha(tx.data().as_slice()),"elf_sha256":v.program_sha256,"elf_bytes":binary(entry,native).len(),
++           "instructions":trace.vms.iter().flat_map(|vm|vm.instructions.values()).sum::<u64>(),
++           "exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),

@@ -55,3 +55,12 @@ Run `./scripts/replay-signed.sh` with the pinned node lockfile. The compiler at 
 Run [the signed comparison](research/current/) against the previous admission study. Rebuilding the same source changes the identity of 6 programs. Keep the old dependencies available to spend existing Cells. A fresh deployment needs its own builders and signatures. Each assurance mode rebuilt 14 signed transactions exactly. The 6 ELF files shrank in total by 504 bytes. The measured effects, proof counts and admission outcomes agree. No in-place migration is claimed.
 
 **Reproduction tooling, resolved.** A clean admission replay failed during Cargo metadata loading because the formatting check ran before the path dependencies were extracted. The replay now prepares both locked sources first. All formatting and transaction checks remain enabled.
+
+## FB-04 follow-up at edd3b139e
+
+The [shared layout package](research/shared-layout/README.md) replaces
+the two copies of the token and envelope functions. A witness-specific
+prefix check preserves both groups' EffectFacts. All 100 exit codes and
+the missing-verifier control matched the previous CellScript arm.
+The bridge Type and settlement Lock still have measurable overhead,
+and the four changed code digests require fresh deployment review.
