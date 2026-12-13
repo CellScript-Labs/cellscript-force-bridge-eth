@@ -72,3 +72,11 @@ The [new signed study](research/fused-conditions/) reproduces the
 earlier proof and effect digests, with 22 commits including setup and
 18 matching refusals. Changed ELFs require fresh deployment identities
 and signatures. Retain the separate program and receipt manifests.
+
+## Frozen source and SDK replay at 48f9aa41b
+
+The [dual-mode replay](research/dual-sdk/) fixes each package to
+the same source closure as the signed artifact. A lock for the earlier
+source failed with E2610. Regenerating the dependency-free locks once
+and verifying the resulting ELF and metadata in both modes allows
+reproduction without changing the earlier evidence.
