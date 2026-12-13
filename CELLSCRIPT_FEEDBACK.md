@@ -64,3 +64,11 @@ prefix check preserves both groups' EffectFacts. All 100 exit codes and
 the missing-verifier control matched the previous CellScript arm.
 The bridge Type and settlement Lock still have measurable overhead,
 and the four changed code digests require fresh deployment review.
+
+## Compiler 6c5ba6294 · checked branch fusion
+
+Each recipient Type shrinks by 40 ELF bytes. The other four entries keep their original digests.
+The [new signed study](research/fused-conditions/) reproduces the
+earlier proof and effect digests, with 22 commits including setup and
+18 matching refusals. Changed ELFs require fresh deployment identities
+and signatures. Retain the separate program and receipt manifests.
