@@ -1,0 +1,55 @@
+{
+  "programs": [
+    {
+      "name": "bridge",
+      "previous_bytes": 16720,
+      "current_bytes": 16720,
+      "delta": 0,
+      "same_elf": false,
+      "proof_records": 43
+    },
+    {
+      "name": "light",
+      "previous_bytes": 3432,
+      "current_bytes": 3360,
+      "delta": -72,
+      "same_elf": false,
+      "proof_records": 12
+    },
+    {
+      "name": "native_recipient",
+      "previous_bytes": 15800,
+      "current_bytes": 15656,
+      "delta": -144,
+      "same_elf": false,
+      "proof_records": 18
+    },
+    {
+      "name": "recipient",
+      "previous_bytes": 15800,
+      "current_bytes": 15656,
+      "delta": -144,
+      "same_elf": false,
+      "proof_records": 18
+    },
+    {
+      "name": "simple",
+      "previous_bytes": 2376,
+      "current_bytes": 2376,
+      "delta": 0,
+      "same_elf": false,
+      "proof_records": 12
+    },
+    {
+      "name": "unlock",
+      "previous_bytes": 24272,
+      "current_bytes": 24128,
+      "delta": -144,
+      "same_elf": false,
+      "proof_records": 91
+    }
+  ],
+  "transactions": 21,
+  "admitted_per_mode": 14,
+  "outside_admission": 7
+}

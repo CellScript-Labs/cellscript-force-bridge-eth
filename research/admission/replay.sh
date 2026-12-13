@@ -10,8 +10,8 @@ if [[ -z ${2:-} ]]; then ./scripts/prepare.sh --sdk; fi
 sdk=$(realpath "${2:-.deps/ckb-sdk-rust}")
 ./scripts/prepare.sh --node
 ./scripts/check.sh
-cargo fmt --manifest-path "$lab/Cargo.toml" --check
 "$lab/prepare.sh" "$compiler" "$sdk"
+cargo fmt --manifest-path "$lab/Cargo.toml" --check
 host="$PWD/target/admission-host"
 export SDK_CLI="$host/debug/examples/cellc"
 CARGO_TARGET_DIR="$host" cargo build --locked --manifest-path "$lab/Cargo.toml" --bins --examples

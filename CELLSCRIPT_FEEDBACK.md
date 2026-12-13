@@ -45,3 +45,9 @@ Keep the assurance boundary. Report external-only transport separately from arti
 ## FB-07 · P3 · Host compiler deprecation
 
 Run `./scripts/replay-signed.sh` with the pinned node lockfile. The compiler at `src/cli/commands.rs:1402` emits a deprecated `GenericArray::as_slice` warning in a digest comparison. The host build and tests still pass. This also appears in Unique Cell and Combine Lock. Replace the deprecated access with a borrowed slice while preserving the digest comparison and verify on all three consumers.
+
+## 0.40 deployment identity · High for deployed clients · b52e7e278
+
+Run [the signed comparison](research/current/) against the previous admission study. Rebuilding the same source changes the identity of 6 programs. Keep the old dependencies available to spend existing Cells. A fresh deployment needs its own builders and signatures. Each assurance mode rebuilt 14 signed transactions exactly. The 6 ELF files shrank in total by 504 bytes. The measured effects, proof counts and admission outcomes agree. No in-place migration is claimed.
+
+**Reproduction tooling, resolved.** A clean admission replay failed during Cargo metadata loading because the formatting check ran before the path dependencies were extracted. The replay now prepares both locked sources first. All formatting and transaction checks remain enabled.

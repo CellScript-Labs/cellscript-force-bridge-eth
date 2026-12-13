@@ -1,5 +1,7 @@
 # Force Bridge ETH in CellScript
 
+**[0.40 deployment replay](research/current/)** · Each assurance mode rebuilt 14 signed transactions exactly. The 6 ELF files shrank in total by 504 bytes.
+
 Independent research in the CellScript Grand Translation Programme. The reference is [Nervos Network's Force Bridge ETH](https://github.com/nervosnetwork/force-bridge-eth/tree/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675) at [a9ec7ce](upstream.rev), dated 23 April 2021. The original project is copyright (c) 2020 Wenchao Hu and contributors, [MIT](licenses/force-bridge-eth-MIT.txt). The nested Ethereum proof library carries its own [GPL v3 text](licenses/eth-spv-lib-GPL-3.0.txt). New code is [MIT](LICENSE). See [authors and license boundaries](NOTICE.md).
 
 **Status** · All five CKB entrypoints have executable implementations. Native minting still requires the separately built original Lock for Ethereum proof authentication. The evidence covers devnet fixtures and isolated CKB nodes. This is a research implementation without a production equivalence claim.
