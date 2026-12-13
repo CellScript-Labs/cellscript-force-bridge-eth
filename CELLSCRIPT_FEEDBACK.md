@@ -1,5 +1,9 @@
 # CellScript feedback register
 
+## Authoring v16 · Migration evidence
+
+31 paired VM cases retained every exit code. Total group cycles changed by -0.06%. The largest observed stack changed from 7472 to 7472 bytes. See the [pinned comparison and reproduction](research/authoring-v16/README.md). The scheduler now requires instance binding. Preserve the historical compiler pin when replaying earlier evidence.
+
 All rows refer to the [published compiler](compiler.rev) unless explicitly marked [research](research/admission/compiler.rev). Reproduce the public measurements with `./scripts/check.sh`. [VM rows](docs/results.json), [compiler records](docs/compiler.json), [metrics](docs/metrics.json) and [research admission](research/admission/evidence.json) provide the underlying observations. The decisions below separate interoperability requests from observed compiler behavior.
 
 ## FB-01 · P1 · Parameterless external verifier entry

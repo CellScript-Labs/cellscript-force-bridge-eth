@@ -1,0 +1,20 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "force-bridge-lock"
+version = "0.1.0"
+source_hash = "c953980b65c6d2d487ce1e279b425a3ead9a296e6ebe3341c638c64ab43d5520"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:f87386dd7d153085589f4e80b05baa1e70a036d932ea1615c1e1ccbaf085bfdd"
+
+[dependencies]
+
+[environments.dev]
+chain_id = "ckb_integration_test"
+genesis_hash = "0xb1308c5915db1ae2ed1511f83daf95224bbdef11e226d7054b5720b9efee90d5"

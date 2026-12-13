@@ -1,0 +1,25 @@
+--- a/tests/pair.rs
++++ b/tests/pair.rs
+@@ -461 +461 @@
+-    json!({"exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),
++    json!({"instructions":trace.vms.iter().flat_map(|v|v.instructions.values()).sum::<u64>(),"exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),
+@@ -513,0 +514,19 @@
++}
++
++#[test]
++fn authoring_pair() {
++    let mut rows = vec![];
++    for case in "mint complete mixed optional split manage managed_mixed height_boundary wrong_replay unconfirmed underpay truncated_anchor wrong_owner root smt receipt_leaf wrong_index wrong_light contract token wrong_total extra_mismatch duplicate short_data wrong_recipient wrong_proof_size bad_log manage_mint manage_bad_envelope manage_short missing_verifier".split_whitespace() {
++        let run = |env| {
++            fs::copy(std::env::var(env).unwrap(),"target/artifacts/unlock.elf").unwrap();
++            replay("unlock",case,Profile::Native)
++        };
++        let before=run("OLD_ARTIFACT");
++        let after=run("NEW_ARTIFACT");
++        for key in ["exit","vms","bytes","args_sha256","witness_sha256"] {
++            assert_eq!(before[key],after[key],"{case}/{key}");
++        }
++        rows.push(json!({"case":case,"before":before,"after":after}));
++    }
++    assert!(rows.iter().any(|r| r["after"]["vms"] == 2 && r["after"]["exit"] == 0));
++    fs::write("target/authoring.json", serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
