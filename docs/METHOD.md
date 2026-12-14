@@ -26,28 +26,81 @@ The driver requires agreement between full script verification and the selected 
 
 | Selected entry and case | Accept / reject | Rust Data cycles | Rust Data2 cycles | Native Data2 cycles | Rust / native ELF bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Light creation | 5 / 5 | 141,937 | 141,924 | 10,972 | 33,712 / 3,432 |
-| Simple delayed owner | 7 / 4 | 132,491 | 132,484 | 9,378 | 33,712 / 2,432 |
-| Bridge fee | 6 / 16 | 242,276 | 242,196 | 49,192 | 50,096 / 16,728 |
-| Recipient burn | 7 / 12 | 233,212 | 233,118 | 35,823 | 58,288 / 16,128 |
-| Data2-owner burn | 4 / 4 | 233,212 | 233,118 | 35,823 | 58,288 / 16,128 |
-| Lock mint with bridge Type | 8 / 22 | 1,266,373 | 1,265,058 | 1,467,794 | 136,112 / 24,992 |
+| Light creation | 5 / 5 | 141,937 | 141,924 | 10,936 | 33,712 / 3,360 |
+| Simple delayed owner | 7 / 4 | 132,491 | 132,484 | 9,342 | 33,712 / 2,376 |
+| Bridge fee | 6 / 16 | 242,276 | 242,196 | 49,160 | 50,096 / 17,088 |
+| Recipient burn | 7 / 12 | 233,212 | 233,118 | 35,614 | 58,288 / 15,616 |
+| Data2-owner burn | 4 / 4 | 233,212 | 233,118 | 35,614 | 58,288 / 15,616 |
+| Lock mint with bridge Type | 8 / 22 | 1,266,373 | 1,265,058 | 1,466,841 | 136,112 / 23,560 |
 
-Counts span all cases for each entry. Cycle values show the named case. See [all rows](results.json) and [per-entry totals](metrics.json). The Lock's management case costs 163,073 / 163,045 / 20,984 cycles without spawning. Verified mint costs include the child. In `complete`, the entire transaction costs 1,630,410 Rust versus 1,519,335 native cycles, even though the Lock itself is slower. Transaction size rises from 3,291 to 3,328 bytes because the proof program needs another dependency.
+Counts span all cases for each entry. Cycle values show the named case. See [all rows](results.json) and [per-entry totals](metrics.json). The Lock's management case costs 163,073 / 163,045 / 20,608 cycles without spawning. Verified mint costs include the child. In `complete`, the entire transaction costs 1,630,410 Rust versus 1,518,350 native cycles, even though the Lock itself is slower. Transaction size rises from 3,291 to 3,328 bytes because the proof program needs another dependency.
 
 | Entry | Peak observed stack B, Rust / native | Maximum sum of touched page B, Rust / native |
 | --- | ---: | ---: |
-| Light | 2,800 / 2,880 | 573,440 / 12,288 |
-| Simple | 2,560 / 2,704 | 573,440 / 12,288 |
-| Bridge | 3,168 / 6,288 | 589,824 / 28,672 |
-| Either recipient profile | 3,104 / 7,760 | 598,016 / 28,672 |
-| Lock | 7,472 / 8,560 | 679,936 / 720,896 |
+| Light | 2,800 / 1,712 | 573,440 / 12,288 |
+| Simple | 2,560 / 560 | 573,440 / 12,288 |
+| Bridge | 3,168 / 4,304 | 589,824 / 32,768 |
+| Either recipient profile | 3,104 / 4,448 | 598,016 / 28,672 |
+| Lock | 7,472 / 7,472 | 679,936 / 716,800 |
 
-Stack is the largest entry-SP displacement observed after argv setup in any individual guest. The page metric sums touched guest pages across VM generations for one invocation, then takes the maximum across fixtures. Parent-only mint touches 40,960 bytes. Page coverage includes the guest image and mapped memory. No peak host RSS, simultaneous resident memory or independent heap high-water claim is made. Both Rust VM profiles have the same maxima in these samples.
+Stack is the largest entry-SP displacement observed after argv setup in any individual guest. The page metric sums touched guest pages across VM generations for one invocation, then takes the maximum across fixtures. Parent-only mint touches 36,864 bytes. Page coverage includes the guest image and mapped memory. No peak host RSS, simultaneous resident memory or independent heap high-water claim is made. Both Rust VM profiles have the same maxima in these samples.
 
-A code Cell with empty Lock args and no Type occupies ELF bytes plus 41 CKB. The five original programs total 311,920 bytes. All six native ELFs total 79,840 bytes, plus 136,112 bytes for the shared proof process. A fresh deployment of those seven programs needs 216,239 CKB before sUDT. A reusable compatible proof Cell avoids redeployment. Both paths also depend on the same 1,696-byte sUDT. Actual node trials use 100 CKB of headroom per code Cell and deploy all variants together for testing.
+A code Cell with empty Lock args and no Type occupies ELF bytes plus 41 CKB. The five original programs total 311,920 bytes. All six native ELFs total 77,616 bytes, plus 136,112 bytes for the shared proof process. A fresh deployment of those seven programs needs 214,015 CKB before sUDT. A reusable compatible proof Cell avoids redeployment. Both paths also depend on the same 1,696-byte sUDT. Actual node trials use 100 CKB of headroom per code Cell and deploy all variants together for testing.
 
-The original 20 core files total 1,092 nonblank lines and 40,738 bytes across five entry wrappers and five sets of lib, actions and adapter files. Both CellScript packages together contain 384 nonblank lines and 15,767 bytes. Counts include comments and the shared wire helpers in each package. They exclude tests, generated schemas, common helper crates, the still-required Ethereum proof implementation, SDKs and build tooling. These are scoped maintenance measures, with no inference about total development effort.
+The original 20 core files total 1,092 nonblank lines and 40,738 bytes across five entry wrappers and five sets of lib, actions and adapter files. The three CellScript packages contain 369 nonblank lines and 14,729 bytes. Counts include comments and count the common layout and its checked witness helpers once. They exclude tests, generated schemas, common helper crates, the still-required Ethereum proof implementation, SDKs and build tooling. These are scoped maintenance measures, with no inference about total development effort.
+
+## Shared witness and external process
+
+The [original guest](https://github.com/nervosnetwork/force-bridge-eth/blob/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675/ckb-contracts/contracts/eth-bridge-lockscript/src/main.rs)
+uses the [entry macro](https://github.com/nervosnetwork/force-bridge-eth/blob/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675/ckb-contracts/contracts-helper/src/entry.rs)
+to call a function with no arguments. The [verifier](https://github.com/nervosnetwork/force-bridge-eth/blob/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675/ckb-contracts/lib/eth-bridge-lockscript-lib/src/lib.rs)
+loads the input witness. Both translated groups now use the same
+[envelope parser](../programs/layout/src/main.cell). The Lock binds
+the original code hash and calls it through the status-only
+[no-argument adapter](../programs/lock/Cell.toml). The child must
+return zero. The management path never calls this child.
+
+Compared with the [previous default build](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/7a1d271f77882626b7a6b845ee737478604e04c2/docs), all 100 native
+exits, transaction sizes, VM counts and witness digests matched. The
+[comparison](migration.json) also checks both Rust profiles field by
+field. The translated Lock embeds the deployed Light Script hash. Its
+arguments changed in 28 cases. Only `mixed` and `managed_mixed` retained
+the historical Light Script. In a full clone, run
+`node scripts/compare-default.mjs` and compare the result to the ledger.
+
+Six ELFs together shrank by 2,224
+bytes. The bridge Type grew by 360 bytes and its maximum touched pages
+increased by 4,096 bytes. The compiler and source both changed. This
+comparison measures their combined effect. The [authoring trial](../research/authoring-v16/)
+and [shared layout trial](../research/shared-layout/) have their own
+controls. The new deployment uses new code identities. Existing owners
+must assess each migration before spending a live Cell.
+
+## Measuring the verifier transport
+
+The [transport test](../tests/support/transport.rs) replays every
+translated Lock case and the missing-dependency control. It checks the
+[SPAWN](https://github.com/nervosnetwork/ckb/blob/f7fa4436737756f97a24e254f22c13a36316ecea/script/src/syscalls/spawn.rs#L48-L91)
+arguments, the selected CellDep bytes and the hash of the program actually
+loaded. It compares the process ID written by SPAWN with the target of
+[WAIT](https://github.com/nervosnetwork/ckb/blob/f7fa4436737756f97a24e254f22c13a36316ecea/script/src/syscalls/wait.rs#L33-L49)
+and the child VM ID. It reads the returned exit byte on resumption.
+The 31 [records](transport.json) show six successes and three child
+rejections with byte 255. The other 22 paths launched no child.
+
+For the complete mint, the native Lock group consumed 1,466,841 cycles.
+
+| Component | Instructions | Instruction cycles | Synchronous syscall cycles | Syscalls |
+| --- | ---: | ---: | ---: | ---: |
+| Parent | 36,579 | 93,630 | 102,331 | 54 |
+| Child | 668,333 | 1,231,731 | 820 | 13 |
+
+Scheduling and loading account for the remaining 38,329 cycles. Each
+resource measurement comes from a clean run. The separately instrumented
+run must reproduce the same group exit and cycles. Its inspection reads
+are excluded from touched pages. The child still authenticates the
+proof and repeats settlement work. The parent totals include local
+settlement, so these figures do not isolate the cost of encoding argv.
 
 ## Authorization and evidence boundaries
 

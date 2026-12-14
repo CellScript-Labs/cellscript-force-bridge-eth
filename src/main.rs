@@ -6,6 +6,9 @@ use std::fs;
 
 fn main() {
     let mut report = json!({});
+    for file in ["Cell.toml", "Cell.lock", "src/main.cell", "src/checked.cell"] {
+        report["layout"][file] = json!(sha(&fs::read(format!("programs/layout/{file}")).unwrap()));
+    }
     for name in ["light", "simple", "bridge", "recipient", "native_recipient", "unlock"] {
         let package = if name == "unlock" { "programs/lock" } else { "programs/types" };
         let metadata = compile(package, name, Utf8Path::new("target/artifacts"), Default::default());

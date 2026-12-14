@@ -16,9 +16,10 @@ const counts = paths => {
 };
 const names = ['eth-bridge-lockscript','eth-bridge-typescript','eth-light-client-typescript','simple-eth-bridge-typescript','eth-recipient-typescript'];
 const rust = '.deps/upstream/ckb-contracts';
-const native = ['lock','types'].map(name => 'programs/'+name+'/src/main.cell');
-const common = path => read(path).split('// The pinned devnet sUDT')[1].split('\n}\n\n', 6);
-assert.deepEqual(common(native[0]),common(native[1]));
+const native = ['lock','types','layout'].map(name => 'programs/'+name+'/src/main.cell');
+native.push('programs/layout/src/checked.cell');
+assert.equal(entries.unlock.trusted_verifier.adapter,'no-args-v1');
+assert.equal(entries.unlock.trusted_verifier.code_hash,reference.unlock.data_hash);
 const out = {
   cases: raw.paired.length,
   accepted: raw.paired.filter(r=>r.native.exit===0).length,

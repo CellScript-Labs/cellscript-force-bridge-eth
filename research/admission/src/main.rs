@@ -69,6 +69,8 @@ fn main() {
         return admit(work, &network, serde_json::from_slice(&fs::read(work.join("entries.json")).unwrap()).unwrap());
     }
     let mut entries = json!({});
+    stage(&work.join("layout"), "layout");
+    fs::copy("programs/layout/src/checked.cell", work.join("layout/src/checked.cell")).unwrap();
     for (i, name) in TARGETS.iter().enumerate() {
         let lock = *name == "unlock";
         let package = if lock { "lock" } else { "types" };
@@ -88,6 +90,7 @@ fn main() {
         let strict = cellscript::proof_plan::soundness::check_metadata(module.metadata(), true);
         assert_eq!(strict.issue_count, 0, "{:?}", strict.issues);
         let public = fs::read(format!("target/artifacts/{name}.elf")).unwrap();
+        assert_eq!(sha(elf), sha(&public), "published ELF differs for {name}");
         let filename = format!("{name}.elf");
         fs::write(work.join(&filename), elf).unwrap();
         let directory = work.join(name);
@@ -134,7 +137,7 @@ fn main() {
     }
 }
 fn admit(work: &Path, network: &Value, mut entries: Value) {
-    let raw = fs::read("research/admission/signed.json").unwrap();
+    let raw = fs::read("docs/signed.json").unwrap();
     let archive: Value = serde_json::from_slice(&raw).unwrap();
     assert_eq!(archive["network"], *network);
     let saved = &archive["run"];

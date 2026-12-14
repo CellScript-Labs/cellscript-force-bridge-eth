@@ -1,0 +1,103 @@
+{
+  "previous": "7a1d271f77882626b7a6b845ee737478604e04c2",
+  "from": "1f465296582894c0269e890a6fd05c8f9fc1e1b8",
+  "to": "3a591203b1dd66e632439035bbca6881fe8bfe58",
+  "entries": {
+    "bridge": {
+      "before": {
+        "elf": 16728,
+        "totalGroupCycles": 624773,
+        "stack": 6288,
+        "touched": 28672
+      },
+      "after": {
+        "elf": 17088,
+        "totalGroupCycles": 624513,
+        "stack": 4304,
+        "touched": 32768
+      },
+      "cases": 22,
+      "changedArgs": 0
+    },
+    "light": {
+      "before": {
+        "elf": 3432,
+        "totalGroupCycles": 53075,
+        "stack": 2880,
+        "touched": 12288
+      },
+      "after": {
+        "elf": 3360,
+        "totalGroupCycles": 52755,
+        "stack": 1712,
+        "touched": 12288
+      },
+      "cases": 10,
+      "changedArgs": 0
+    },
+    "native_recipient": {
+      "before": {
+        "elf": 16128,
+        "totalGroupCycles": 292666,
+        "stack": 7760,
+        "touched": 28672
+      },
+      "after": {
+        "elf": 15616,
+        "totalGroupCycles": 290975,
+        "stack": 4448,
+        "touched": 28672
+      },
+      "cases": 8,
+      "changedArgs": 0
+    },
+    "recipient": {
+      "before": {
+        "elf": 16128,
+        "totalGroupCycles": 569904,
+        "stack": 7760,
+        "touched": 28672
+      },
+      "after": {
+        "elf": 15616,
+        "totalGroupCycles": 566213,
+        "stack": 4448,
+        "touched": 28672
+      },
+      "cases": 19,
+      "changedArgs": 0
+    },
+    "simple": {
+      "before": {
+        "elf": 2432,
+        "totalGroupCycles": 63580,
+        "stack": 2704,
+        "touched": 12288
+      },
+      "after": {
+        "elf": 2376,
+        "totalGroupCycles": 63278,
+        "stack": 560,
+        "touched": 12288
+      },
+      "cases": 11,
+      "changedArgs": 0
+    },
+    "unlock": {
+      "before": {
+        "elf": 24992,
+        "totalGroupCycles": 13284106,
+        "stack": 8560,
+        "touched": 720896
+      },
+      "after": {
+        "elf": 23560,
+        "totalGroupCycles": 13266506,
+        "stack": 7472,
+        "touched": 716800
+      },
+      "cases": 30,
+      "changedArgs": 28
+    }
+  }
+}

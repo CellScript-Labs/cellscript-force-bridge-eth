@@ -60,6 +60,7 @@ pub fn compile(src: &str, name: &str, dir: &Utf8Path, diagnostics: CompilerDiagn
         assert_eq!(verifier["scope"], "helper:authenticate");
         assert_eq!(verifier["compiler_proves_internal_semantics"], false);
         assert_eq!(verifier["operation"], "spawn-wait");
+        assert_eq!(verifier["adapter"], "no-args-v1");
         assert_eq!(effects["process_ops"], json!(["spawn", "wait"]));
     }
     let source = fs::read(format!("{src}/src/main.cell")).unwrap();

@@ -18,13 +18,20 @@ git cat-file -e "$baseline^{commit}" || { echo 'Use a full Git clone.' >&2; exit
 mkdir "$work/project"
 git archive "$baseline" | tar -xf - -C "$work/project"
 cd "$work/project"
-ln -s "$root/.deps" .deps
-mkdir -p "$root/.deps"
+# The old study requires its own baseline compiler checkout.
+mkdir .deps
+for name in upstream patcher ckb zig zig-0.14.1.tar.xz; do
+  if [[ -e "$root/.deps/$name" ]]; then ln -s "$root/.deps/$name" ".deps/$name"; fi
+done
+if git -C "$compiler" cat-file -e "$(cat compiler.rev)^{commit}" 2>/dev/null; then
+  git clone -q --shared --no-checkout "$compiler" .deps/cellscript
+  git -C .deps/cellscript checkout -q --detach "$(cat compiler.rev)"
+fi
 lab=research/admission
 node "$current/compare.mjs" "$lab" "$current" | tee "$work/comparison.json"
 cmp "$current/comparison.json" "$work/comparison.json"
 cp "$current"/{compiler.rev,signed.json,evidence.json} "$lab/"
-cp "$root/$lab/replay.sh" "$lab/replay.sh"
+git -C "$root" show "7a1d271f77882626b7a6b845ee737478604e04c2:$lab/replay.sh" >"$lab/replay.sh"
 if [[ -n ${CKB_SDK_REPO:-} ]]; then
   "./$lab/replay.sh" "$compiler" "$CKB_SDK_REPO"
 else

@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: MIT
+module cellscript::checked_bytes;
+
+fn well_formed(slot: SourceView, start: u64, end: u64) -> bool {
+    if start == end { return true; }
+    // Both endpoints are bounded by the already verified u32 table size.
+    if start + 4 > end { return false; }
+    return witness::u32_le(slot, start) + start + 4 == end;
+}
+
+// The source may be group-relative. Bound the requested length before
+// adding the WitnessArgs header and optional Bytes length.
+pub fn lock_covers(slot: SourceView, minimum: u64) -> bool {
+    if minimum > 4294967275 { return false; }
+    return valid_lock(slot, 20 + minimum);
+}
+
+fn valid_lock(slot: SourceView, minimum_end: u64) -> bool {
+    let n = witness::size(slot);
+    if n < minimum_end { return false; }
+    if witness::u32_le(slot, 0) != n || witness::u32_le(slot, 4) != 16 { return false; }
+    let a = witness::u32_le(slot, 8);
+    let b = witness::u32_le(slot, 12);
+    if a < minimum_end || a > b || b > n { return false; }
+    return well_formed(slot, 16, a) && well_formed(slot, a, b) && well_formed(slot, b, n);
+}

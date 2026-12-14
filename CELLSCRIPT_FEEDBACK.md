@@ -4,7 +4,7 @@
 
 31 paired VM cases retained every exit code. Total group cycles changed by -0.06%. The largest observed stack changed from 7472 to 7472 bytes. See the [pinned comparison and reproduction](research/authoring-v16/README.md). The scheduler now requires instance binding. Preserve the historical compiler pin when replaying earlier evidence.
 
-All rows refer to the [published compiler](compiler.rev) unless explicitly marked [research](research/admission/compiler.rev). Reproduce the public measurements with `./scripts/check.sh`. [VM rows](docs/results.json), [compiler records](docs/compiler.json), [metrics](docs/metrics.json) and [research admission](research/admission/evidence.json) provide the underlying observations. The decisions below separate interoperability requests from observed compiler behavior.
+FB-01 through FB-07 below describe the [original comparison](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/7a1d271f77882626b7a6b845ee737478604e04c2/CELLSCRIPT_FEEDBACK.md). The [previous public](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/7a1d271f77882626b7a6b845ee737478604e04c2/compiler.rev) and [research](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/7a1d271f77882626b7a6b845ee737478604e04c2/research/admission/compiler.rev) pins apply to those rows. Later entries identify their own pins.
 
 ## FB-01 · P1 · Parameterless external verifier entry
 
@@ -89,3 +89,30 @@ width guards removed the previous per-case regressions on the 100 matched
 inputs. The negative verifier control, a fresh isolated deployment and both
 SDK policies were replayed. This result applies to the staged group parser.
 The general field selector still has a wider read set.
+
+## FB-01 and FB-04 · Resolved in the default packages on 3a591203b
+
+Run `./scripts/check.sh` and inspect `unlock/complete`, then run
+`./scripts/replay-signed.sh`. Both groups import the shared layout.
+The verifier uses no arguments. Its identity remains pinned. The
+complete mint Lock ran two VMs in 1,466,841 cycles. Omitting the
+dependency rejected the mint. Management ran one VM in 20,608 cycles.
+All native exits and witness digests matched the previous default.
+The [new deployment](docs/signed.json) was signed afresh.
+
+## FB-08 · P2 · Bridge Type code and page growth
+
+With [this compiler](compiler.rev), compare `bridge/fee` and the
+[aggregate](docs/metrics.json) with the [previous build](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/7a1d271f77882626b7a6b845ee737478604e04c2/docs/metrics.json).
+The Type used 17,088 ELF bytes instead of 16,728, and touched up to 32,768
+bytes instead of 28,672. The fee path fell from 49,192 to 49,160 cycles.
+Its peak stack fell from 6,288 to 4,304 bytes. Measure code layout
+and conditional lowering on the same pin before attributing page growth
+to any individual source change. FB-02 remains open for upstream error codes.
+
+## FB-07 · Resolved on 3a591203b
+
+With the same node lockfile, [the digest comparison](https://github.com/CellScript-Labs/CellScript/commit/3a591203b1dd66e632439035bbca6881fe8bfe58)
+uses the digest bytes directly. The deprecation warning disappeared.
+The compiler's raw LS-IDL digest test and both archived node tests passed.
+The six signed ELFs remained byte-identical to the f25049d76 builds.

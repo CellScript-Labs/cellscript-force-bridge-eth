@@ -8,6 +8,8 @@ mod cost_measurement;
 mod cost_trace;
 #[path = "support/bridge.rs"]
 mod bridge;
+#[path = "support/transport.rs"]
+mod transport;
 
 use bridge::*;
 use cellscript_force_bridge_eth::sha;

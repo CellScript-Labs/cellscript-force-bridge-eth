@@ -6,6 +6,7 @@ edition = "2027"
 entry = "src/main.cell"
 
 [dependencies]
+force_layout = { path = "../layout" }
 
 [build]
 target = "riscv64-elf"
@@ -16,7 +17,7 @@ schema = "cellscript-trusted-external-verifier-v1"
 name = "eth-proof"
 scope = "helper:authenticate"
 operation = "spawn-wait"
-adapter = "hex4-v1"
+adapter = "no-args-v1"
 code_hash = "7a80a70d5cad639e4ad86ccb7bbc2228544faeea8cc317a3390f20388c2865d3"
 hash_type = "data"
 source_identity = "nervosnetwork/force-bridge-eth a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675 eth-bridge-lockscript"

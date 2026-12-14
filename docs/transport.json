@@ -1,0 +1,633 @@
+[
+  {
+    "case": "mint",
+    "cycles": 1466302,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 93093,
+      "instructions": 36557,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102329,
+      "syscalls": 53
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 1231731,
+        "instructions": 668333,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7472,
+        "synchronous_syscall_cycles": 820,
+        "syscalls": 13
+      },
+      "dep": 1,
+      "exit_byte": 0,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "complete",
+    "cycles": 1466841,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 93630,
+      "instructions": 36579,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102331,
+      "syscalls": 54
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 1231731,
+        "instructions": 668333,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7472,
+        "synchronous_syscall_cycles": 820,
+        "syscalls": 13
+      },
+      "dep": 1,
+      "exit_byte": 0,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "mixed",
+    "cycles": 1466841,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 93630,
+      "instructions": 36579,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102331,
+      "syscalls": 54
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 1231731,
+        "instructions": 668333,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7472,
+        "synchronous_syscall_cycles": 820,
+        "syscalls": 13
+      },
+      "dep": 1,
+      "exit_byte": 0,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "optional",
+    "cycles": 1466055,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 92500,
+      "instructions": 36098,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102335,
+      "syscalls": 54
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 1232067,
+        "instructions": 668503,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7472,
+        "synchronous_syscall_cycles": 824,
+        "syscalls": 13
+      },
+      "dep": 1,
+      "exit_byte": 0,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "split",
+    "cycles": 1466302,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 93093,
+      "instructions": 36557,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102329,
+      "syscalls": 53
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 1231731,
+        "instructions": 668333,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7472,
+        "synchronous_syscall_cycles": 820,
+        "syscalls": 13
+      },
+      "dep": 1,
+      "exit_byte": 0,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "manage",
+    "cycles": 20608,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 14762,
+      "instructions": 6618,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 24,
+      "syscalls": 7
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "managed_mixed",
+    "cycles": 20608,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 14762,
+      "instructions": 6618,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 24,
+      "syscalls": 7
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "height_boundary",
+    "cycles": 1466302,
+    "exit": 0,
+    "parent": {
+      "instruction_cycles": 93093,
+      "instructions": 36557,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102329,
+      "syscalls": 53
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 1231731,
+        "instructions": 668333,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7472,
+        "synchronous_syscall_cycles": 820,
+        "syscalls": 13
+      },
+      "dep": 1,
+      "exit_byte": 0,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "wrong_replay",
+    "cycles": 60630,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 54291,
+      "instructions": 22611,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3968,
+      "synchronous_syscall_cycles": 517,
+      "syscalls": 21
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "unconfirmed",
+    "cycles": 33039,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 26929,
+      "instructions": 11243,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 288,
+      "syscalls": 13
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "underpay",
+    "cycles": 91654,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 85135,
+      "instructions": 34961,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 697,
+      "syscalls": 43
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "truncated_anchor",
+    "cycles": 21851,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 15895,
+      "instructions": 7194,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 134,
+      "syscalls": 7
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "wrong_owner",
+    "cycles": 72232,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 65799,
+      "instructions": 27343,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 611,
+      "syscalls": 28
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "root",
+    "cycles": 1062607,
+    "exit": 1,
+    "parent": {
+      "instruction_cycles": 93050,
+      "instructions": 36536,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102329,
+      "syscalls": 53
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 828166,
+        "instructions": 447687,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7024,
+        "synchronous_syscall_cycles": 733,
+        "syscalls": 5
+      },
+      "dep": 1,
+      "exit_byte": 255,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "smt",
+    "cycles": 1062592,
+    "exit": 1,
+    "parent": {
+      "instruction_cycles": 93050,
+      "instructions": 36536,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102329,
+      "syscalls": 53
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 828151,
+        "instructions": 447680,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7024,
+        "synchronous_syscall_cycles": 733,
+        "syscalls": 5
+      },
+      "dep": 1,
+      "exit_byte": 255,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "receipt_leaf",
+    "cycles": 1364537,
+    "exit": 1,
+    "parent": {
+      "instruction_cycles": 93050,
+      "instructions": 36536,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 102329,
+      "syscalls": 53
+    },
+    "scheduler_and_loading": 38329,
+    "transport": {
+      "argc": 0,
+      "argv": 0,
+      "child": {
+        "instruction_cycles": 1130061,
+        "instructions": 620087,
+        "pages_bytes": 679936,
+        "sha256": "6b305771ca31e7605cd07dfd975b21d637eb59f24586b9cf6d67d7c046b72241",
+        "stack": 7472,
+        "synchronous_syscall_cycles": 768,
+        "syscalls": 5
+      },
+      "dep": 1,
+      "exit_byte": 255,
+      "inherited_fds": 0
+    }
+  },
+  {
+    "case": "wrong_index",
+    "cycles": 21851,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 15895,
+      "instructions": 7194,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 134,
+      "syscalls": 7
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "wrong_light",
+    "cycles": 24849,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 18869,
+      "instructions": 7986,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 158,
+      "syscalls": 10
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "contract",
+    "cycles": 37326,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 31070,
+      "instructions": 12585,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 434,
+      "syscalls": 16
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "token",
+    "cycles": 43678,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 37422,
+      "instructions": 15607,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 434,
+      "syscalls": 16
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "wrong_total",
+    "cycles": 91441,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 84922,
+      "instructions": 34836,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 697,
+      "syscalls": 43
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "extra_mismatch",
+    "cycles": 85351,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 78870,
+      "instructions": 32966,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 659,
+      "syscalls": 38
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "duplicate",
+    "cycles": 97823,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 91264,
+      "instructions": 36589,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 737,
+      "syscalls": 49
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "short_data",
+    "cycles": 75091,
+    "exit": 3,
+    "parent": {
+      "instruction_cycles": 68638,
+      "instructions": 28050,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 631,
+      "syscalls": 31
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "wrong_recipient",
+    "cycles": 83238,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 76727,
+      "instructions": 30491,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 689,
+      "syscalls": 38
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "wrong_proof_size",
+    "cycles": 20249,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 14293,
+      "instructions": 6875,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 134,
+      "syscalls": 5
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "bad_log",
+    "cycles": 38745,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 32425,
+      "instructions": 13015,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 498,
+      "syscalls": 17
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "manage_mint",
+    "cycles": 22371,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 16509,
+      "instructions": 7282,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 3200,
+      "synchronous_syscall_cycles": 40,
+      "syscalls": 8
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "manage_bad_envelope",
+    "cycles": 8519,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 2683,
+      "instructions": 619,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 1904,
+      "synchronous_syscall_cycles": 14,
+      "syscalls": 3
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "manage_short",
+    "cycles": 6973,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 1151,
+      "instructions": 88,
+      "pages_bytes": 32768,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 1824,
+      "synchronous_syscall_cycles": 0,
+      "syscalls": 2
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  },
+  {
+    "case": "missing_verifier",
+    "cycles": 97765,
+    "exit": 5,
+    "parent": {
+      "instruction_cycles": 91216,
+      "instructions": 36395,
+      "pages_bytes": 36864,
+      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "stack": 4176,
+      "synchronous_syscall_cycles": 727,
+      "syscalls": 50
+    },
+    "scheduler_and_loading": 5822,
+    "transport": null
+  }
+]

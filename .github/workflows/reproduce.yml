@@ -46,4 +46,6 @@ jobs:
           node-version: "22.18.0"
       - run: sudo apt-get update && sudo apt-get install -y clang libclang-dev llvm pkg-config libssl-dev
       - run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt,clippy
-      - run: ./research/current/replay.sh
+      - run: ./scripts/prepare.sh --node --sdk
+      - run: ./research/admission/replay.sh .deps/cellscript .deps/ckb-sdk-rust
+      - run: node scripts/compare-default.mjs >target/migration.json && cmp docs/migration.json target/migration.json

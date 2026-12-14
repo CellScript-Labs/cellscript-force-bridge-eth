@@ -6,6 +6,7 @@ edition = "2027"
 entry = "src/main.cell"
 
 [dependencies]
+force_layout = { path = "../layout" }
 
 [build]
 target = "riscv64-elf"

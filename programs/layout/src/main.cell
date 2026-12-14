@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MIT
+module force_layout;
+use cellscript::checked_bytes::{lock_covers};
+
+// The pinned devnet sUDT uses Data and the bridge Lock hash as raw args.
+pub fn token_hash(owner: Hash) -> Hash {
+    let code = Hash::from_bytes(b"\xe1\xe3\x54\xd6\xd6\x43\xad\x42\x72\x4d\x40\x96\x7e\x33\x49\x84\x53\x4e\x03\x67\x40\x5c\x5a\xe4\x2a\x9d\x7d\x63\xd7\x7d\xf4\x19");
+    let token = script::new(code, 0, script::args(owner.0));
+    return Hash::from_bytes(script::hash(token).0);
+}
+
+pub fn is_token(index: u64, token: Hash) -> bool {
+    let item = source::output(index);
+    return ckb::cell_has_type(item) && ckb::cell_type_hash(item) == token;
+}
+
+pub fn amount(index: u64) -> u128 {
+    let item = source::output(index);
+    let hi = ckb::cell_data_u64_le(item, 8) as u128;
+    return hi * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 0) as u128;
+}
+
+pub fn word(offset: u64) -> u64 {
+    return witness::u32_le(source::group_input(0), offset);
+}
+
+fn payload(start: u64, end: u64) -> bool {
+    return end >= start + 4 && word(start) == end - start - 4;
+}
+
+// Both groups read exactly WitnessArgs.lock. Keep both optional Type fields.
+pub fn envelope() -> bool {
+    if !lock_covers(source::group_input_view(0), 33) { return false; }
+    let end = word(8);
+    if word(20) != end - 20 { return false; }
+    if word(24) != 20 || word(28) != 21 { return false; }
+    let indices = 20 + word(32);
+    let merkle = 20 + word(36);
+    return indices <= merkle && merkle <= end && payload(41, indices)
+        && payload(indices, merkle) && payload(merkle, end);
+}

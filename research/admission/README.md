@@ -1,21 +1,26 @@
 # Signed composition study
 
-The primary VM study and public receipts use [the published compiler](../../compiler.rev). This experiment uses the separate [research compiler pin](compiler.rev) and [Rust SDK pin](sdk.rev). The [research commit](https://github.com/CellScript-Labs/CellScript/commit/c4a998a866828cec0de1178e6cda8c3317b345a0)
-is available in the public history of
-[`codex/grand-translation-040`](https://github.com/CellScript-Labs/CellScript/tree/codex/grand-translation-040).
-The runner always extracts the exact pin. A second argument can supply
-a local SDK checkout. Otherwise the wrapper fetches the pinned SDK.
-CI covers the baseline revision.
+The default build and both assurance modes use the [same compiler](../../compiler.rev).
+Run the following commands from the root. A checkout of [the SDK](sdk.rev)
+and a checkout of the compiler are extracted at their recorded revisions.
 
-```bash
-git clone --single-branch --branch codex/grand-translation-040 \
-  https://github.com/CellScript-Labs/CellScript.git target/research-compiler
-./research/admission/replay.sh target/research-compiler
+```sh
+./scripts/prepare.sh --node --sdk
+./research/admission/replay.sh .deps/cellscript .deps/ckb-sdk-rust
 ```
 
-The script first runs the [public build](../../scripts/check.sh). It freezes both packages in the integration environment, verifies that ordinary compilation and independently checked compilation emit the same six selected ELFs on the research compiler and runs strict metadata checks. It then creates ordinary and independent TypeScript builder manifests for each entry and verifies the committed chain evidence using [the shared offline verifier](../../node/src/receipts.rs).
+The driver checks all three packages and the six selected programs.
+It includes the shared layout and its source hashes, requires ordinary
+and independently checked compilation to match the public ELF for every
+entry and generates both TypeScript builders. It reconstructs the
+[public signed deployment](../../docs/signed.json) with the
+[offline verifier](../../node/src/receipts.rs) before admitting the
+signed bytes. To generate fresh local evidence after this build, run
+`./scripts/node.sh --admission` with the pinned CKB binary.
 
-Five ELFs differ from the public build. Light is identical. The [second signed deployment](signed.json) has its own transactions, approvals, rebuilt commitments and header proofs. The public compiler's signatures are never copied onto different code. To create fresh local-chain evidence after this build, run `./scripts/node.sh --admission` with a pinned local CKB binary as described in the [main README](../../README.md).
+The [previous two-pin study](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/7a1d271f77882626b7a6b845ee737478604e04c2/research/admission/) includes its
+separate receipts and exact source revision. The [earlier compiler
+comparison](../current/) uses that archived build procedure.
 
 ## What admission establishes
 

@@ -2,50 +2,9 @@
 // CKB-side policy for Nervos Force Bridge ETH, devnet configuration.
 module force_bridge::types;
 
-// The pinned devnet sUDT uses Data and the bridge Lock hash as raw args.
-private fn token_hash(owner: Hash) -> Hash {
-    let code = Hash::from_bytes(b"\xe1\xe3\x54\xd6\xd6\x43\xad\x42\x72\x4d\x40\x96\x7e\x33\x49\x84\x53\x4e\x03\x67\x40\x5c\x5a\xe4\x2a\x9d\x7d\x63\xd7\x7d\xf4\x19");
-    let token = script::new(code, 0, script::args(owner.0));
-    return Hash::from_bytes(script::hash(token).0);
-}
+use force_layout::{amount, envelope, is_token, token_hash};
 
-private fn is_token(index: u64, token: Hash) -> bool {
-    let item = source::output(index);
-    return ckb::cell_has_type(item) && ckb::cell_type_hash(item) == token;
-}
-
-private fn amount(index: u64) -> u128 {
-    let item = source::output(index);
-    let hi = ckb::cell_data_u64_le(item, 8) as u128;
-    return hi * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 0) as u128;
-}
-
-private fn word(offset: u64) -> u64 {
-    return witness::u32_le(source::group_input(0), offset);
-}
-
-private fn payload(start: u64, end: u64) -> bool {
-    return end >= start + 4 && word(start) == end - start - 4;
-}
-
-// Both groups read exactly WitnessArgs.lock. Keep both optional Type fields.
-private fn envelope() -> bool {
-    let size = witness::size(source::group_input(0));
-    if size < 53 || word(0) != size || word(4) != 16 { return false; }
-    let end = word(8);
-    let other = word(12);
-    if end < 53 || end > other || other > size { return false; }
-    if end < other && !payload(end, other) { return false; }
-    if other < size && !payload(other, size) { return false; }
-    if !payload(16, end) || word(20) != end - 20 { return false; }
-    if word(24) != 20 || word(28) != 21 { return false; }
-    let indices = 20 + word(32);
-    let merkle = 20 + word(36);
-    return indices <= merkle && merkle <= end && payload(41, indices)
-        && payload(indices, merkle) && payload(merkle, end);
-}
-
-private fn authorized(owner: Hash) -> bool {
+fn authorized(owner: Hash) -> bool {
     let n = ckb::cell_count(source::input(0));
     for i in 0..n {
         if ckb::cell_lock_hash(source::input(i)) == owner { return true; }
@@ -55,7 +14,7 @@ private fn authorized(owner: Hash) -> bool {
 
 // The light client Type protects identity and output cardinality.
 // The selected Lock is responsible for any update policy.
-public action light() -> u64 {
+pub action light() -> u64 {
     let copies = ckb::cell_count(source::group_output(0));
     require copies <= 1;
     if ckb::cell_count(source::group_input(0)) == 0 {
@@ -75,7 +34,7 @@ public action light() -> u64 {
     return 0;
 }
 
-public action simple() -> u64 {
+pub action simple() -> u64 {
     if ckb::cell_count(source::group_input(0)) == 0 { return 0; }
     let item = source::group_input(0);
     require ckb::cell_type_size(item) == 85;
@@ -83,7 +42,7 @@ public action simple() -> u64 {
     return 0;
 }
 
-private fn matches_arg(offset: u64, actual: Hash) -> bool {
+fn matches_arg(offset: u64, actual: Hash) -> bool {
     let item = source::group_input(0);
     let raw = actual.0;
     for i in 0..32 {
@@ -92,7 +51,7 @@ private fn matches_arg(offset: u64, actual: Hash) -> bool {
     return true;
 }
 
-public action bridge() -> u64 {
+pub action bridge() -> u64 {
     let inputs = ckb::cell_count(source::group_input(0));
     if inputs == 0 { return 0; }
     require inputs == 1;
@@ -135,7 +94,7 @@ public action bridge() -> u64 {
 
 // Canonical Script plus ETHBridgeLockArgs. Packed integers preserve the
 // original 20-byte address bytes without variable-size allocations.
-private struct BridgeScript has copy, drop, store, fixed, serializable, non_linear {
+struct BridgeScript has copy, drop, store, fixed, serializable, non_linear {
     total: u32,
     code_offset: u32,
     kind_offset: u32,
@@ -152,7 +111,7 @@ private struct BridgeScript has copy, drop, store, fixed, serializable, non_line
     light_client: Hash,
 }
 
-private fn asset(kind: u8) -> Hash {
+fn asset(kind: u8) -> Hash {
     let item = source::group_output(0);
     let script = new BridgeScript {
         total: 125,
@@ -173,7 +132,7 @@ private fn asset(kind: u8) -> Hash {
     return token_hash(ckb::hash_data_packed(script));
 }
 
-private fn validate_burn(kind: u8) -> bool {
+fn validate_burn(kind: u8) -> bool {
     let copies = ckb::cell_count(source::group_output(0));
     if copies == 0 { return true; }
     let item = source::group_output(0);
@@ -201,12 +160,12 @@ private fn validate_burn(kind: u8) -> bool {
 }
 
 // Distinct deployment identities prevent switching asset namespaces.
-public action recipient() -> u64 {
+pub action recipient() -> u64 {
     require validate_burn(0);
     return 0;
 }
 
-public action native_recipient() -> u64 {
+pub action native_recipient() -> u64 {
     require validate_burn(4);
     return 0;
 }
