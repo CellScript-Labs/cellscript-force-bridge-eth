@@ -26,11 +26,12 @@ cd "$stage/host"
 mkdir -p .deps target/artifacts
 ln -s "$repo/.deps/upstream" .deps/upstream
 test "$(git -C .deps/upstream rev-parse HEAD)" = "$(cat upstream.rev)"
-git clone -q --shared --no-checkout "$repo/.deps/cellscript" .deps/cellscript
-git -C .deps/cellscript checkout -q --detach "$(cat compiler.rev)"
+ln -s "$stage/compiler" .deps/cellscript
 ln -s "${REFERENCE_DIR:-$repo/target/reference}" target/reference
 ln -s "$trial/before" target/before
 git apply --unidiff-zero --whitespace=error-all "$lab/measure.patch"
+git apply --unidiff-zero --whitespace=error-all "$lab/status.patch"
+cp "$lab/status.rs" tests/support/status.rs
 export CARGO_TARGET_DIR="$repo/target/checked-bytes-host"
 for series in data2 fixed; do
     unset FIXED_IDENTITIES
@@ -40,6 +41,11 @@ for series in data2 fixed; do
         cargo test --locked --test pair -- paired --exact | tee "$trial/$series-$side.log"
         grep -Fq 'test result: ok. 1 passed' "$trial/$series-$side.log"
         cp target/results.json "$trial/$series-$side.json"
+        export STATUS_METADATA="$trial/$side/unlock/independent.elf.meta.json"
+        cargo test --locked --test pair -- transport::verifier_transport --exact | tee "$trial/$series-$side-transport.log"
+        grep -Fq 'test result: ok. 1 passed' "$trial/$series-$side-transport.log"
+        cp target/transport.json "$trial/$series-$side-transport.json"
     done
 done
+node --experimental-strip-types "$lab/status.mjs" "$trial" target/reference/eth-bridge-lockscript
 node "$lab/compare.mjs" "$trial"

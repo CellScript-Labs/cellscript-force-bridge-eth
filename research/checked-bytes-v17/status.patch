@@ -1,0 +1,29 @@
+--- a/tests/support/transport.rs
++++ b/tests/support/transport.rs
+@@ -9,0 +10,2 @@
++#[path = "status.rs"]
++mod status;
+@@ -18,0 +21,2 @@
++    spawn_returned: bool,
++    child: status::Child,
+@@ -45,0 +50 @@
++    let child = calls.clone();
+@@ -49,0 +55,4 @@
++            if log.spawn.is_some() && !log.spawn_returned {
++                assert_eq!(regs[A0], 0, "SPAWN failed");
++                log.spawn_returned = true;
++            }
+@@ -73 +82 @@
+-        run,
++        || cost_trace::with_child_observer(Box::new(move |event| child.borrow_mut().child.observe(event)), run),
+@@ -88 +97,3 @@
+-        json!({"dep":index,"argc":0,"argv":0,"inherited_fds":0,"exit_byte":log.status,"child":costs(child)})
++        assert!(log.spawn_returned);
++        let review = log.child.review(child.vm_id, &data, log.status.unwrap() as i8, clean.exit_code.unwrap());
++        json!({"dep":index,"argc":0,"argv":0,"inherited_fds":0,"exit_byte":log.status,"child":costs(child),"review":review})
+@@ -90,0 +102 @@
++        assert!(!log.spawn_returned && log.child.empty());
+@@ -99 +111 @@
+-    let ledger: Value = serde_json::from_slice(&fs::read("docs/results.json").unwrap()).unwrap();
++    let ledger: Value = serde_json::from_slice(&fs::read("target/results.json").unwrap()).unwrap();
+

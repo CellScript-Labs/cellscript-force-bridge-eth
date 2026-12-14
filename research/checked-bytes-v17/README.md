@@ -32,6 +32,25 @@ external verifier declarations and generated SDKs. The [fixture](measure.patch)
 records executed program digests, packed transactions, resolved inputs,
 stack, page use, instructions, cycles and ECALL counts for each VM.
 
+The host and both generated SDKs use the same compiler pin. The
+[upstream entry](https://github.com/nervosnetwork/force-bridge-eth/blob/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675/ckb-contracts/contracts/eth-bridge-lockscript/src/main.rs)
+selects a [zero-argument function](https://github.com/nervosnetwork/force-bridge-eth/blob/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675/ckb-contracts/contracts-helper/src/entry.rs).
+The [verifier](https://github.com/nervosnetwork/force-bridge-eth/blob/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675/ckb-contracts/lib/eth-bridge-lockscript-lib/src/lib.rs)
+loads its own input witness.
+
+The [transport replay](status.patch) uses each new series' results as
+the control for 30 Lock cases and a missing dependency. Costs come from
+the clean execution. A second execution observes SPAWN, the actual
+program load and arguments, normal child exit and WAIT. The [Rust
+review](status.rs) requires the program to equal the selected CellDep
+bytes. It compares the VM identifier and signed exit to the parent's
+WAIT and checks the parent exit. The [generated SDK comparison](status.mjs)
+requires identical reviews in both modes, rejects a modified executable
+and refuses four dummy arguments. Nine cases must spawn a child, six
+of those must succeed. The missing dependency must fail before SPAWN.
+These are acceptance conditions pending replay. The upstream proof
+verification remains external.
+
 The [comparison](compare.mjs) includes 100 paths and a separate missing
 verifier case in each series. Data2 reports the effects of changing the
 program identity. For the fixed series each native program gets the same

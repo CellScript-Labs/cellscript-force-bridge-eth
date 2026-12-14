@@ -55,9 +55,12 @@ for (const { file, name, kind } of entries) {
         passed: count('pass'), skipped: count('skipped')
       }
       assert.equal(record.verifiers.length, kind === 'lock' ? 1 : 0)
+      assert.equal(manifest.status_verifiers.length, record.verifiers.length)
       if (kind === 'lock') {
         assert.equal(record.verifiers[0].adapter, 'no-args-v1')
         assert.equal(record.verifiers[0].compiler_proves_internal_semantics, false)
+        const { name, scope, operation, adapter, code_hash, evidence_tier } = record.verifiers[0]
+        assert.deepEqual(manifest.status_verifiers, [{ name, scope, operation, adapter, code_hash, evidence_tier, child_rejection: null }])
       }
       modes.push({ record, plans })
       records.push({ name, side, mode, ...record })
