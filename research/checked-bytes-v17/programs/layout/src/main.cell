@@ -1,30 +1,32 @@
 // SPDX-License-Identifier: MIT
 module force_layout;
-use cellscript::checked_bytes::{lock_covers, lock_arg_byte, type_arg_byte, script_args_exact, present_type_args_match_input};
+use cellscript::checked_bytes::{lock_covers, script_args_exact};
 
-pub fn first_out_point() -> bool {
-    return present_type_args_match_input(source::group_output_view(0), 0);
+// The four Molecule table words precede the code hash, hash type
+// and Bytes count. Keep the payload base outside comparison loops.
+struct ScriptPrefix has fixed, serializable {
+    total: u32,
+    code_offset: u32,
+    kind_offset: u32,
+    args_offset: u32,
+    code_hash: Hash,
+    hash_type: u8,
+    args_bytes: u32,
 }
+pub const ARGS_START: u64 = encoded_size::<ScriptPrefix>();
 
-pub fn group_type_width(width: u64) -> bool {
-    return script_args_exact(ckb::cell_type_size(source::group_input(0)), width);
+pub fn group_type_width(total: u64, width: u64) -> bool {
+    return script_args_exact(total, width);
 }
 
 pub fn group_type_hash_at(offset: u64, expected: Hash) -> bool {
-    let item = source::group_input_view(0);
+    let item = source::group_input(0);
+    let start = ARGS_START + offset;
     let raw = expected.0;
     for i in 0..32 {
-        if type_arg_byte(item, offset + i) != raw[i] as u64 { return false; }
+        if ckb::cell_type_u8(item, start + i) != raw[i] as u64 { return false; }
     }
     return true;
-}
-
-pub fn group_lock_width(width: u64) -> bool {
-    return script_args_exact(ckb::cell_lock_size(source::group_input(0)), width);
-}
-
-pub fn group_lock_byte(offset: u64) -> u64 {
-    return lock_arg_byte(source::group_input_view(0), offset);
 }
 
 // The pinned devnet sUDT uses Data and the bridge Lock hash as raw args.
@@ -42,10 +44,10 @@ pub fn is_token(index: u64, token: Hash) -> bool {
 pub fn amount(index: u64) -> u128 {
     let item = source::output(index);
     let hi = ckb::cell_data_u64_le(item, 8) as u128;
-    return hi * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 0) as u128;
+    return (hi << 64) + ckb::cell_data_u64_le(item, 0) as u128;
 }
 
-pub fn word(offset: u64) -> u64 {
+fn word(offset: u64) -> u64 {
     return witness::u32_le(source::group_input(0), offset);
 }
 
@@ -70,30 +72,38 @@ struct MintHeader has fixed, serializable {
     mode: u8,
 }
 
+struct MintWire has fixed, serializable {
+    prefix: LockPrefix,
+    header: MintHeader,
+}
+
 const START: u64 = encoded_size::<LockPrefix>();
 const HEADER: u64 = encoded_size::<MintHeader>();
 const MIN_PAYLOAD: u64 = HEADER + 3 * 4;
+pub const PROOF_BYTES: u64 = encoded_size::<MintWire>();
+pub const PROOF_START: u64 = PROOF_BYTES + 4;
 
 pub fn mint_mode() -> u64 {
     let tape = source::group_input(0);
-    return witness::view_at::<MintHeader>(tape, START).mode as u64;
-}
-
-pub fn mint_indices() -> u64 {
-    let tape = source::group_input(0);
-    return START + (witness::view_at::<MintHeader>(tape, START).indices_start as u64);
+    return witness::view_at::<MintWire>(tape, 0).header.mode as u64;
 }
 
 // Both groups read exactly WitnessArgs.lock. Keep both optional Type fields.
-pub fn envelope() -> bool {
-    let tape = source::group_input_view(0);
-    if !lock_covers(tape, MIN_PAYLOAD) { return false; }
-    let end = witness::view_at::<LockPrefix>(tape, 0).lock_end as u64;
-    if (witness::view_at::<MintHeader>(tape, START).total as u64) != end - START { return false; }
-    if (witness::view_at::<MintHeader>(tape, START).mode_start as u64) != HEADER - 1 { return false; }
-    if (witness::view_at::<MintHeader>(tape, START).proof_start as u64) != HEADER { return false; }
-    let indices = mint_indices();
-    let merkle = START + (witness::view_at::<MintHeader>(tape, START).merkle_start as u64);
-    return indices <= merkle && merkle <= end && payload(START + HEADER, indices)
-        && payload(indices, merkle) && payload(merkle, end);
+// A valid first index field always follows the complete header.
+pub fn covers_header() -> bool {
+    return lock_covers(source::group_input_view(0), MIN_PAYLOAD);
+}
+
+// Call after covers_header. Zero cannot point past a valid mint header.
+pub fn envelope() -> u64 {
+    let tape = source::group_input(0);
+    let end = witness::view_at::<MintWire>(tape, 0).prefix.lock_end as u64;
+    if (witness::view_at::<MintWire>(tape, 0).header.total as u64) != end - START { return 0; }
+    if (witness::view_at::<MintWire>(tape, 0).header.mode_start as u64) != HEADER - 1 { return 0; }
+    if (witness::view_at::<MintWire>(tape, 0).header.proof_start as u64) != HEADER { return 0; }
+    let indices = START + (witness::view_at::<MintWire>(tape, 0).header.indices_start as u64);
+    let merkle = START + (witness::view_at::<MintWire>(tape, 0).header.merkle_start as u64);
+    if indices <= merkle && merkle <= end && payload(PROOF_BYTES, indices)
+        && payload(indices, merkle) && payload(merkle, end) { return indices; }
+    return 0;
 }

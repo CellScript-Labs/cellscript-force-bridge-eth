@@ -2,7 +2,9 @@
 // CKB-side policy for Nervos Force Bridge ETH, devnet configuration.
 module force_bridge::types;
 
-use force_layout::{amount, envelope, is_token, token_hash, first_out_point, group_type_width, group_type_hash_at, mint_mode};
+use force_layout::{amount, covers_header, envelope, is_token, token_hash, ARGS_START, group_type_width, group_type_hash_at, mint_mode};
+
+const INDEX_START: u64 = ARGS_START + 32;
 
 fn authorized(owner: Hash) -> bool {
     let n = ckb::cell_count(source::input(0));
@@ -19,7 +21,17 @@ pub action light() -> u64 {
     require copies <= 1;
     if ckb::cell_count(source::group_input(0)) == 0 {
         require copies == 1;
-        require first_out_point();
+        let item = source::group_output(0);
+        require group_type_width(ckb::cell_type_size(item), 36);
+        let first = source::input(0);
+        let tx = ckb::input_out_point_tx_hash(first).0;
+        for i in 0..32 {
+            require ckb::cell_type_u8(item, ARGS_START + i) == tx[i] as u64;
+        }
+        let index = ckb::input_out_point_index(first) as u64;
+        for j in 0..4 {
+            require ckb::cell_type_u8(item, INDEX_START + j) == ((index >> (8 * j)) & 255);
+        }
     }
     return 0;
 }
@@ -27,7 +39,7 @@ pub action light() -> u64 {
 pub action simple() -> u64 {
     if ckb::cell_count(source::group_input(0)) == 0 { return 0; }
     let item = source::group_input(0);
-    require group_type_width(32);
+    require group_type_width(ckb::cell_type_size(item), 32);
     require authorized(Hash::from_bytes(ckb::cell_type_args32(item)));
     return 0;
 }
@@ -37,14 +49,15 @@ pub action bridge() -> u64 {
     if inputs == 0 { return 0; }
     require inputs == 1;
     let item = source::group_input(0);
-    require group_type_width(64);
+    require group_type_width(ckb::cell_type_size(item), 64);
     let size = ckb::cell_data_size(item);
     require size >= 32 && ckb::cell_data_u32_le(item, 0) == size;
     require ckb::cell_data_u32_le(item, 4) == 12;
     let offset = ckb::cell_data_u32_le(item, 8);
     require size == offset + 16 && ckb::cell_data_u32_le(item, 12) == offset - 16;
     let owner = ckb::cell_data_blake2b_span(item, 16, offset - 16);
-    require envelope();
+    require covers_header();
+    require envelope() != 0;
     if mint_mode() != 0 {
         require authorized(owner);
         return 0;

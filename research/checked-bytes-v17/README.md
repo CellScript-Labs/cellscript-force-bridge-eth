@@ -1,6 +1,6 @@
 # Force Bridge wire projections on Authoring v17
 
-**Cost gate failed.** The [candidate](programs/) overlays the [pinned
+**Fixed-input comparison passed.** The [candidate](programs/) overlays the [pinned
 application](source.rev) in a disposable directory. The existing default
 packages and deployment reports remain unchanged.
 
@@ -11,24 +11,40 @@ SPAWN. Both generated SDKs matched the bounded witness selections and
 child process observations. All 101 fixed comparisons preserved packed
 bytes, resolved inputs, Script identity and child measurements.
 
-The [per-case costs](cost.json) contain 309 increases across 74 fixed
-cases. Cycles increased on 63. The Bridge Type rose from 490,385 to
-588,366 cycles across 22 cases, with 311 parent ECALLs on each side.
-The comparison still exits unsuccessfully for any increase. Keep the
-existing implementation while these increases remain.
+The [cost report](cost.json) shows 14,657,723 group cycles for the control
+and 14,611,084 for the candidate. Both the original comparison and the
+revised comparison recorded zero increases on the fixed inputs.
+
+| Entry | Cases | Control cycles | Candidate cycles |
+| --- | ---: | ---: | ---: |
+| Light | 10 | 49,806 | 49,806 |
+| Simple | 11 | 57,644 | 57,644 |
+| Bridge | 22 | 490,385 | 488,532 |
+| Recipient | 19 | 523,912 | 523,264 |
+| Native recipient | 8 | 267,269 | 266,981 |
+| Lock including missing verifier | 31 | 13,268,707 | 13,224,857 |
+
+The comparison checks image size once per distinct image pair. It rejects
+growth in per-case group cycles, full transaction cycles where available,
+parent stack or parent touched memory. Child measurements must still match.
+The parent counters help explain the group totals. The comparator checks
+that the syscall counts and memory summaries agree with each VM trace.
 
 * [Layout](programs/layout/src/main.cell) checks the lock interval and
   both neighboring optional fields before projecting the 20-byte prefix
   and the 21-byte Mint header. The mode and proof offsets are checked
   in the original order. The three Bytes fields still require their
-  length prefixes. Lock and Type read their own group witnesses.
+  length prefixes. Lock and Type read their own group witnesses. Each
+  entry first checks the envelope extent, then validates and retains the
+  indices offset. The two 64-bit amount words still load high word first.
 * [Light and Bridge Types](programs/types/src/main.cell) read arguments
   relative to their payload. A Light creation checks the 36-byte extent,
   compares the transaction hash, then compares the four little-endian
   index bytes in wire order. Updates retain their original rules.
 * [Settlement Lock](programs/lock/src/main.cell) projects the replay
   OutPoint from the Ethereum event payload. A separate absolute input
-  search checks that identity. The original no-argument verifier still
+  search checks that identity. RLP traversal reuses the current tag to
+  compute the width of long lengths. The original no-argument verifier still
   owns proof validation. The projection alone grants no authority.
 
 ## Reproduction
