@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MIT
+module force_layout;
+use cellscript::checked_bytes::{lock_covers, lock_arg_byte, type_arg_byte, script_args_exact, present_type_args_match_input};
+
+pub fn first_out_point() -> bool {
+    return present_type_args_match_input(source::group_output_view(0), 0);
+}
+
+pub fn group_type_width(width: u64) -> bool {
+    return script_args_exact(ckb::cell_type_size(source::group_input(0)), width);
+}
+
+pub fn group_type_hash_at(offset: u64, expected: Hash) -> bool {
+    let item = source::group_input_view(0);
+    let raw = expected.0;
+    for i in 0..32 {
+        if type_arg_byte(item, offset + i) != raw[i] as u64 { return false; }
+    }
+    return true;
+}
+
+pub fn group_lock_width(width: u64) -> bool {
+    return script_args_exact(ckb::cell_lock_size(source::group_input(0)), width);
+}
+
+pub fn group_lock_byte(offset: u64) -> u64 {
+    return lock_arg_byte(source::group_input_view(0), offset);
+}
+
+// The pinned devnet sUDT uses Data and the bridge Lock hash as raw args.
+pub fn token_hash(owner: Hash) -> Hash {
+    let code = Hash::from_bytes(b"\xe1\xe3\x54\xd6\xd6\x43\xad\x42\x72\x4d\x40\x96\x7e\x33\x49\x84\x53\x4e\x03\x67\x40\x5c\x5a\xe4\x2a\x9d\x7d\x63\xd7\x7d\xf4\x19");
+    let token = script::new(code, 0, script::args(owner.0));
+    return Hash::from_bytes(script::hash(token).0);
+}
+
+pub fn is_token(index: u64, token: Hash) -> bool {
+    let item = source::output(index);
+    return ckb::cell_has_type(item) && ckb::cell_type_hash(item) == token;
+}
+
+pub fn amount(index: u64) -> u128 {
+    let item = source::output(index);
+    let hi = ckb::cell_data_u64_le(item, 8) as u128;
+    return hi * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 0) as u128;
+}
+
+pub fn word(offset: u64) -> u64 {
+    return witness::u32_le(source::group_input(0), offset);
+}
+
+fn payload(start: u64, end: u64) -> bool {
+    return end >= start + 4 && word(start) == end - start - 4;
+}
+
+struct LockPrefix has fixed, serializable {
+    total: u32,
+    lock_start: u32,
+    lock_end: u32,
+    output_start: u32,
+    lock_size: u32,
+}
+
+struct MintHeader has fixed, serializable {
+    total: u32,
+    mode_start: u32,
+    proof_start: u32,
+    indices_start: u32,
+    merkle_start: u32,
+    mode: u8,
+}
+
+const START: u64 = encoded_size::<LockPrefix>();
+const HEADER: u64 = encoded_size::<MintHeader>();
+const MIN_PAYLOAD: u64 = HEADER + 3 * 4;
+
+pub fn mint_mode() -> u64 {
+    let tape = source::group_input(0);
+    return witness::view_at::<MintHeader>(tape, START).mode as u64;
+}
+
+pub fn mint_indices() -> u64 {
+    let tape = source::group_input(0);
+    return START + (witness::view_at::<MintHeader>(tape, START).indices_start as u64);
+}
+
+// Both groups read exactly WitnessArgs.lock. Keep both optional Type fields.
+pub fn envelope() -> bool {
+    let tape = source::group_input_view(0);
+    if !lock_covers(tape, MIN_PAYLOAD) { return false; }
+    let end = witness::view_at::<LockPrefix>(tape, 0).lock_end as u64;
+    if (witness::view_at::<MintHeader>(tape, START).total as u64) != end - START { return false; }
+    if (witness::view_at::<MintHeader>(tape, START).mode_start as u64) != HEADER - 1 { return false; }
+    if (witness::view_at::<MintHeader>(tape, START).proof_start as u64) != HEADER { return false; }
+    let indices = mint_indices();
+    let merkle = START + (witness::view_at::<MintHeader>(tape, START).merkle_start as u64);
+    return indices <= merkle && merkle <= end && payload(START + HEADER, indices)
+        && payload(indices, merkle) && payload(merkle, end);
+}

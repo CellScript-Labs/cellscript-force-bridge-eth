@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: MIT
+// CKB-side policy for Nervos Force Bridge ETH, devnet configuration.
+module force_bridge::types;
+
+use force_layout::{amount, envelope, is_token, token_hash, first_out_point, group_type_width, group_type_hash_at, mint_mode};
+
+fn authorized(owner: Hash) -> bool {
+    let n = ckb::cell_count(source::input(0));
+    for i in 0..n {
+        if ckb::cell_lock_hash(source::input(i)) == owner { return true; }
+    }
+    return false;
+}
+
+// The light client Type protects identity and output cardinality.
+// The selected Lock is responsible for any update policy.
+pub action light() -> u64 {
+    let copies = ckb::cell_count(source::group_output(0));
+    require copies <= 1;
+    if ckb::cell_count(source::group_input(0)) == 0 {
+        require copies == 1;
+        require first_out_point();
+    }
+    return 0;
+}
+
+pub action simple() -> u64 {
+    if ckb::cell_count(source::group_input(0)) == 0 { return 0; }
+    let item = source::group_input(0);
+    require group_type_width(32);
+    require authorized(Hash::from_bytes(ckb::cell_type_args32(item)));
+    return 0;
+}
+
+pub action bridge() -> u64 {
+    let inputs = ckb::cell_count(source::group_input(0));
+    if inputs == 0 { return 0; }
+    require inputs == 1;
+    let item = source::group_input(0);
+    require group_type_width(64);
+    let size = ckb::cell_data_size(item);
+    require size >= 32 && ckb::cell_data_u32_le(item, 0) == size;
+    require ckb::cell_data_u32_le(item, 4) == 12;
+    let offset = ckb::cell_data_u32_le(item, 8);
+    require size == offset + 16 && ckb::cell_data_u32_le(item, 12) == offset - 16;
+    let owner = ckb::cell_data_blake2b_span(item, 16, offset - 16);
+    require envelope();
+    if mint_mode() != 0 {
+        require authorized(owner);
+        return 0;
+    }
+    let first = source::input(0);
+    require ckb::cell_type_hash(first) == ckb::current_script_hash();
+    let identity = ckb::cell_lock_hash(first);
+    require group_type_hash_at(0, identity);
+    let token = token_hash(identity);
+    require is_token(0, token);
+    require group_type_hash_at(32, ckb::cell_lock_hash(source::output(0)));
+    let hi = ckb::cell_data_u64_le(item, offset + 8) as u128;
+    let fee = hi * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, offset) as u128;
+    let mut next: u64 = 1;
+    if fee != 0 {
+        require is_token(1, token);
+        require ckb::cell_lock_hash(source::output(1)) == owner;
+        require amount(1) == fee;
+        next = 2;
+    }
+    let outputs = ckb::cell_count(source::output(0));
+    while next < outputs {
+        require !is_token(next, token);
+        next += 1;
+    }
+    return 0;
+}
+
+// Canonical Script plus ETHBridgeLockArgs. Packed integers preserve the
+// original 20-byte address bytes without variable-size allocations.
+struct BridgeScript has copy, drop, store, fixed, serializable, non_linear {
+    total: u32,
+    code_offset: u32,
+    kind_offset: u32,
+    args_offset: u32,
+    code: Hash,
+    kind: u8,
+    length: u32,
+    contract_a: u64,
+    contract_b: u64,
+    contract_c: u32,
+    token_a: u64,
+    token_b: u64,
+    token_c: u32,
+    light_client: Hash,
+}
+
+fn asset(kind: u8) -> Hash {
+    let item = source::group_output(0);
+    let script = new BridgeScript {
+        total: 125,
+        code_offset: 16,
+        kind_offset: 48,
+        args_offset: 49,
+        code: Hash::from_bytes(ckb::cell_data_bytes32(item, 92)),
+        kind: kind,
+        length: 72,
+        contract_a: ckb::cell_data_u64_le(item, 40),
+        contract_b: ckb::cell_data_u64_le(item, 48),
+        contract_c: ckb::cell_data_u32_le(item, 56) as u32,
+        token_a: ckb::cell_data_u64_le(item, 20),
+        token_b: ckb::cell_data_u64_le(item, 28),
+        token_c: ckb::cell_data_u32_le(item, 36) as u32,
+        light_client: Hash::from_bytes(ckb::cell_data_bytes32(item, 60)),
+    };
+    return token_hash(ckb::hash_data_packed(script));
+}
+
+fn validate_burn(kind: u8) -> bool {
+    let copies = ckb::cell_count(source::group_output(0));
+    if copies == 0 { return true; }
+    let item = source::group_output(0);
+    if copies != 1 || ckb::cell_data_size(item) != 156 { return false; }
+    let token = asset(kind);
+    let inputs = ckb::cell_count(source::input(0));
+    let mut before: u128 = 0;
+    for i in 0..inputs {
+        let src = source::input(i);
+        if ckb::cell_has_type(src) && ckb::cell_type_hash(src) == token {
+            let top = ckb::cell_data_u64_le(src, 8) as u128;
+            before += top * 4294967296 * 4294967296 + ckb::cell_data_u64_le(src, 0) as u128;
+        }
+    }
+    let outputs = ckb::cell_count(source::output(0));
+    let mut after: u128 = 0;
+    for j in 0..outputs {
+        if is_token(j, token) { after += amount(j); }
+    }
+    let top_amount = ckb::cell_data_u64_le(item, 132) as u128;
+    let burn = top_amount * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 124) as u128;
+    let top_fee = ckb::cell_data_u64_le(item, 148) as u128;
+    let fee = top_fee * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 140) as u128;
+    return before >= after && before - after == burn && fee < burn;
+}
+
+// Distinct deployment identities prevent switching asset namespaces.
+pub action recipient() -> u64 {
+    require validate_burn(0);
+    return 0;
+}
+
+pub action native_recipient() -> u64 {
+    require validate_burn(4);
+    return 0;
+}

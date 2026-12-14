@@ -1,0 +1,43 @@
+--- a/tests/pair.rs
++++ b/tests/pair.rs
+@@ -86,0 +87,21 @@
++        if native && std::env::var_os("FIXED_IDENTITIES").is_some() {
++            if self.entry == "native_recipient" && name == "unlock" {
++                // Burn data commits to a Data2 code hash. This Lock is an
++                // asset identifier only and is never executed in these cases.
++                let bytes = fs::read("target/before/unlock.elf").unwrap();
++                let hash = ckb_hash::blake2b_256(&bytes);
++                self.ctx.deploy_cell(bytes.into());
++                return script(&hash, ScriptHashType::Data2, args);
++            }
++            let tag: u8 = match name {
++                "light" => 110, "simple" => 111, "bridge" => 112,
++                "recipient" => 113, "native_recipient" => 114,
++                "unlock" => 115, _ => panic!("unbound native program {name}"),
++            };
++            let id = Script::new_builder().code_hash([tag; 32].pack()).build();
++            let code = CellOutput::new_builder().type_(Some(id).pack())
++                .capacity(10_000_000_000_000u64).build();
++            let out = point(u32::from(tag));
++            self.ctx.create_cell_with_out_point(out.clone(), code, Bytes::from(elf));
++            return self.ctx.build_script(&out, Bytes::from(args)).unwrap();
++        }
+@@ -343 +364,2 @@
+-        let dep = self.ctx.create_cell(tx_cell(&actor, Some(&light), 1000), proof.data.into());
++        let dep = point(99);
++        self.ctx.create_cell_with_out_point(dep.clone(), tx_cell(&actor, Some(&light), 1000), proof.data.into());
+@@ -463 +485,13 @@
+-    json!({"exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),
++    let inputs: Vec<_> = tx.input_pts_iter().map(|point| {
++        let (output, data) = ctx.get_cell(&point).unwrap();
++        (hex::encode(output.as_slice()), hex::encode(data))
++    }).collect();
++    let processes: Vec<_> = trace.vms.iter().map(|vm| json!({
++        "sha256":vm.program_sha256,"ecalls":vm.syscalls.values().sum::<u64>(),
++        "syscalls":vm.syscalls,"instructions":vm.instructions.values().sum::<u64>(),
++        "cycles":vm.pcs.values().map(|pc|pc.instruction_cycles + pc.synchronous_syscall_cycles).sum::<u64>(),
++        "stack":vm.observed_stack_bytes,"touched":vm.touched_guest_page_bytes,
++    })).collect();
++    json!({"exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),
++           "packed":hex::encode(tx.data().as_slice()),"inputs":inputs,"processes":processes,
++           "elf_bytes":binary(entry,native).len(),"script_hash":hex::encode(subject.calc_script_hash().as_slice()),

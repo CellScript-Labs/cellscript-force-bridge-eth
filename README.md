@@ -1,5 +1,7 @@
 # Force Bridge ETH in CellScript
 
+[Typed witness and Script arguments on v17](research/checked-bytes-v17/) cover the shared Mint header, replay OutPoint and Script identity checks in a candidate for all six entries. The VM and SDK comparisons await execution.
+
 [Signed replay on 0.40](research/checked-v17/) covers 6 entries and 200 proof records in each admission mode. Both modes passed 53 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
 **[0.40 deployment](research/admission/)** · The two assurance modes rebuilt the same 14 signed transactions. The [shared layout](programs/layout/src/main.cell) checks the original witness. The Lock invokes the pinned Ethereum verifier without arguments.

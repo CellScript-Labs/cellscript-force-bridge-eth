@@ -1,5 +1,9 @@
 # CellScript feedback register
 
+## Witness and Script arguments · #149, #150 and #155
+
+The [v17 comparison](research/checked-bytes-v17/) uses one Mint header for both groups and projects replay transaction hash and index separately. The Light Client checks the Type argument width before reading the first input OutPoint. The candidate keeps the original no-argument verifier. Per-case costs, numeric exits and both SDK admission modes are pending.
+
 ## Authoring v16 · Migration evidence
 
 31 paired VM cases retained every exit code. Total group cycles changed by -0.06%. The largest observed stack changed from 7472 to 7472 bytes. See the [pinned comparison and reproduction](research/authoring-v16/README.md). The scheduler now requires instance binding. Preserve the historical compiler pin when replaying earlier evidence.

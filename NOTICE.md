@@ -10,6 +10,8 @@ The CellScript mint path invokes the original Lock as an external program. Anyon
 
 ## Independent work
 
+The [wire study](research/checked-bytes-v17/) uses the [CellScript checked byte module](https://github.com/CellScript-Labs/CellScript/blob/ecdb980f6aa275bb1df6ba03a6d614eec483c67f/examples/checked-bytes/checked.cell) under the [CellScript MIT notice](licenses/cellscript-MIT.txt).
+
 The new CellScript implementation, fixtures, analysis and tooling are copyright (c) 2026 CellScript Grand Translation Programme contributors, [MIT](LICENSE). The test and node harnesses adapt our MIT [iCKB work](https://github.com/CellScript-Labs/cellscript-ickb/tree/0e3752b427ab0ba7dfaaf666e76940922efb5813), [Unique Cell](https://github.com/CellScript-Labs/cellscript-unique-cell) and [Combine Lock](https://github.com/CellScript-Labs/cellscript-combine-lock) tooling. Preserve attribution and both upstream notices during handover.
 
 The project uses pinned [CellScript](https://github.com/CellScript-Labs/CellScript/tree/3a591203b1dd66e632439035bbca6881fe8bfe58) tools and CKB-VM observation support, the [Capsule release recipe](https://github.com/nervosnetwork/capsule/blob/v0.2.3/src/recipe/rust.rs), [CKB binary patcher](https://github.com/nervosnetwork/ckb-binary-patcher/tree/b9489de4b3b9d59bc29bce945279bc6f28413113), CKB testtool, CKB node and SDK. Cargo lockfiles record the remaining build dependencies. External tools and their dependencies retain their original terms.

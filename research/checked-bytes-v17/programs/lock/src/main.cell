@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: MIT
+// Independent CKB settlement checks for the devnet Locked event.
+// The original proof verifier is a separate, fail-closed CKB process.
+module force_bridge::settlement;
+
+use force_layout::{amount, envelope, is_token, token_hash, word, group_lock_width, group_lock_byte, mint_mode, mint_indices};
+
+// Decode only the RLP coordinates needed for local policy. Canonical
+// Ethereum header, log and trie validation remain with the proof process.
+fn octet(at: u64) -> u64 {
+    return witness::byte(source::group_input(0), at);
+}
+
+fn big(at: u64, count: u64) -> u64 {
+    let mut value: u64 = 0;
+    for i in 0..count {
+        value = value * 256 + octet(at + i);
+    }
+    return value;
+}
+
+fn body(at: u64) -> u64 {
+    let tag = octet(at);
+    if tag < 128 { return at; }
+    if tag <= 183 { return at + 1; }
+    if tag < 192 { return at + 1 + tag - 183; }
+    if tag <= 247 { return at + 1; }
+    return at + 1 + tag - 247;
+}
+
+fn following(at: u64) -> u64 {
+    let tag = octet(at);
+    if tag < 128 { return at + 1; }
+    if tag <= 183 { return at + 1 + tag - 128; }
+    if tag < 192 { return body(at) + big(at + 1, tag - 183); }
+    if tag <= 247 { return at + 1 + tag - 192; }
+    return body(at) + big(at + 1, tag - 247);
+}
+
+fn field(list: u64, index: u64) -> u64 {
+    let mut cursor = body(list);
+    for i in 0..index { cursor = following(cursor); }
+    return cursor;
+}
+
+fn address_matches(raw: u64, offset: u64) -> bool {
+    for i in 0..20 {
+        if group_lock_byte(offset + i) != octet(raw + i) { return false; }
+    }
+    return true;
+}
+
+fn anchored(dep: u64, header: u64) -> bool {
+    let cell = source::cell_dep(dep);
+    if !group_lock_width(72) || ckb::cell_data_size(cell) != 48 { return false; }
+    if !ckb::cell_has_type(cell) { return false; }
+    let identity = ckb::cell_type_hash(cell).0;
+    for i in 0..32 {
+        if group_lock_byte(40 + i) != identity[i] as u64 { return false; }
+    }
+    let number = field(header, 8);
+    let start = body(number);
+    let width = following(number) - start;
+    return width <= 8 && big(start, width) <= ckb::cell_data_u64_le(cell, 40);
+}
+
+// The trusted verifier enforces the full ABI word widths. Read the low
+// 64 bits of bounded offsets and both halves of u128 amounts here.
+fn argument(data: u64, slot: u64) -> u64 {
+    return data + big(data + 32 * slot + 24, 8);
+}
+
+fn quantity(at: u64) -> u128 {
+    let high = big(at + 16, 8) as u128;
+    return high * 4294967296 * 4294967296 + big(at + 24, 8) as u128;
+}
+
+struct ReplayPoint has fixed, serializable {
+    tx: Hash,
+    index: u32,
+}
+
+fn replay_bound(at: u64) -> bool {
+    if big(at + 24, 8) != encoded_size::<ReplayPoint>() { return false; }
+    let tape = source::group_input(0);
+    let start = at + 32;
+    let tx = witness::view_at::<ReplayPoint>(tape, start).tx;
+    let index = witness::view_at::<ReplayPoint>(tape, start).index as u64;
+    let inputs = ckb::cell_count(source::input(0));
+    for i in 0..inputs {
+        let item = source::input(i);
+        if ckb::input_out_point_tx_hash(item) == tx && ckb::input_out_point_index(item) as u64 == index {
+            return true;
+        }
+    }
+    return false;
+}
+
+fn pay(data: u64, token: Hash) -> bool {
+    let locked = quantity(data);
+    let fee = quantity(data + 32);
+    if locked < fee || !replay_bound(argument(data, 3)) { return false; }
+    let at = argument(data, 2);
+    let extra = argument(data, 4);
+    let witness = source::group_input(0);
+    let recipient = witness::blake2b_span(witness, at + 32, big(at + 24, 8));
+    let size = big(extra + 24, 8);
+    let mut minted: u128 = 0;
+    let mut received: u128 = 0;
+    let outputs = ckb::cell_count(source::output(0));
+    for i in 0..outputs {
+        if is_token(i, token) {
+            let value = amount(i);
+            minted += value;
+            let item = source::output(i);
+            if ckb::cell_lock_hash(item) == recipient {
+                if received != 0 || ckb::cell_data_size(item) != size + 16 { return false; }
+                if size != 0 && ckb::cell_data_blake2b_span(item, 16, size) != witness::blake2b_span(witness, extra + 32, size) {
+                    return false;
+                }
+                received = value;
+            }
+        }
+    }
+    return minted == locked && received >= locked - fee;
+}
+
+fn settlement(token: Hash) -> bool {
+    // Bytes in MintTokenWitness.spv_proof start at absolute byte 45.
+    let proof = 45;
+    let indices = mint_indices();
+    if word(indices) != 1 || word(proof) != word(41) || word(proof + 4) != 24 { return false; }
+    let header = proof + word(proof + 16) + 4;
+    if !anchored(octet(indices + 4), header) { return false; }
+    let receipt = proof + word(proof + 12) + 4;
+    let logs = field(receipt, 3);
+    let log = field(logs, witness::u64_le(source::group_input(0), proof + 24));
+    let address = body(log);
+    if !address_matches(body(address), 0) { return false; }
+    let topics = following(address);
+    let event = following(topics);
+    // A topic encodes a 32-byte word in 33 bytes. Token is penultimate.
+    if !address_matches(event - 53, 20) { return false; }
+    return pay(body(event), token);
+}
+
+fn authenticate() -> bool {
+    let code = Hash::from_bytes(b"\x7a\x80\xa7\x0d\x5c\xad\x63\x9e\x4a\xd8\x6c\xcb\x7b\xbc\x22\x28\x54\x4f\xae\xea\x8c\xc3\x17\xa3\x39\x0f\x20\x38\x8c\x28\x65\xd3");
+    let deps = ckb::cell_count(source::cell_dep(0));
+    for i in 0..deps {
+        if ckb::cell_data_hash_field(source::cell_dep(i)) == code {
+            // The upstream entry reads the original witness, ignoring argv.
+            ckb::trusted_spawn_wait_cell_dep_no_args(i, Hash::from_bytes(b"\x7a\x80\xa7\x0d\x5c\xad\x63\x9e\x4a\xd8\x6c\xcb\x7b\xbc\x22\x28\x54\x4f\xae\xea\x8c\xc3\x17\xa3\x39\x0f\x20\x38\x8c\x28\x65\xd3"));
+            return true;
+        }
+    }
+    return false;
+}
+
+pub lock unlock() {
+    require envelope();
+    let token = token_hash(ckb::current_script_hash());
+    if mint_mode() == 0 {
+        require settlement(token);
+        require authenticate();
+    } else {
+        let outputs = ckb::cell_count(source::output(0));
+        for i in 0..outputs { require !is_token(i, token); }
+    }
+    true
+}
