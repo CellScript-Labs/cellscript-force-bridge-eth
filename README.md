@@ -1,5 +1,7 @@
 # Force Bridge ETH in CellScript
 
+[Signed replay on 0.40](research/checked-v17/) covers 6 entries and 200 proof records in each admission mode. Both modes passed 53 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
+
 **[0.40 deployment](research/admission/)** · The two assurance modes rebuilt the same 14 signed transactions. The [shared layout](programs/layout/src/main.cell) checks the original witness. The Lock invokes the pinned Ethereum verifier without arguments.
 
 Independent research in the CellScript Grand Translation Programme. The reference is [Nervos Network's Force Bridge ETH](https://github.com/nervosnetwork/force-bridge-eth/tree/a9ec7ceeae1fdc9cc20afe23aa758ea3a0a80675) at [a9ec7ce](upstream.rev), dated 23 April 2021. The original project is copyright (c) 2020 Wenchao Hu and contributors, [MIT](licenses/force-bridge-eth-MIT.txt). The nested Ethereum proof library carries its own [GPL v3 text](licenses/eth-spv-lib-GPL-3.0.txt). New code is [MIT](LICENSE). See [authors and license boundaries](NOTICE.md).
