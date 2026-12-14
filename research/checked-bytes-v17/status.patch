@@ -23,7 +23,11 @@
 +        json!({"dep":index,"argc":0,"argv":0,"inherited_fds":0,"exit_byte":log.status,"child":costs(child),"review":review})
 @@ -90,0 +102 @@
 +        assert!(!log.spawn_returned && log.child.empty());
-@@ -99 +111 @@
+@@ -93 +105,2 @@
+-    json!({"case":case,"exit":clean.exit_code,"cycles":clean.authoritative_cycles,
++    let witness = status::witness(&tx, case);
++    json!({"case":case,"witness":witness,"exit":clean.exit_code,"cycles":clean.authoritative_cycles,
+@@ -99 +112 @@
 -    let ledger: Value = serde_json::from_slice(&fs::read("docs/results.json").unwrap()).unwrap();
 +    let ledger: Value = serde_json::from_slice(&fs::read("target/results.json").unwrap()).unwrap();
 

@@ -2,6 +2,45 @@
 //! Bind the independent child observations to the parent's SPAWN and WAIT.
 use crate::cost_trace::ChildEvent;
 use cellscript::verifier_status::{ProcessEvent, StatusOutcome, StatusReview, review_status_verifier};
+use cellscript::witness_payload::{WitnessBytesOwner, WitnessBytesViewType, bounded_witness};
+use ckb_testtool::ckb_types::{core::TransactionView, packed::WitnessArgs, prelude::*};
+use serde_json::{Value, json};
+
+// This fixture spends the selected Lock at physical input zero. Retain
+// only the position, length and digest of each selected byte string.
+pub(super) fn witness(tx: &TransactionView, case: &str) -> Value {
+    use WitnessBytesOwner::{Entry, Lock, OutputType, Raw};
+    let slots = tx.witnesses().into_iter().map(|w| w.raw_data()).collect::<Vec<_>>();
+    let parsed = WitnessArgs::from_slice(&slots[0]);
+    assert_eq!(parsed.is_err(), case == "manage_short");
+    let mut record = json!({});
+    for owner in [Raw, Lock, Entry, OutputType] {
+        let selected = bounded_witness(&slots, 0, WitnessBytesViewType { owner, maximum: 65_536 });
+        if owner != Raw && parsed.is_err() {
+            let error = selected.unwrap_err();
+            assert_eq!(error.name(), "witness-malformed");
+            record[owner.as_str()] = json!({"error":error.name()});
+            continue;
+        }
+        let expected = match owner {
+            Raw => Some(slots[0].clone()),
+            Lock => parsed.as_ref().unwrap().lock().to_opt().map(|b| b.raw_data()),
+            Entry => parsed.as_ref().unwrap().input_type().to_opt().map(|b| b.raw_data()),
+            OutputType => parsed.as_ref().unwrap().output_type().to_opt().map(|b| b.raw_data()),
+        };
+        record[owner.as_str()] = if let Some(bytes) = expected {
+            let field = selected.unwrap();
+            assert_eq!(field.bytes, bytes.as_ref());
+            assert_eq!(field.bytes.as_ptr(), slots[0][field.offset..].as_ptr());
+            json!({"offset":field.offset,"length":field.bytes.len(),"sha256":crate::sha(field.bytes)})
+        } else {
+            let error = selected.unwrap_err();
+            assert_eq!(error.name(), "witness-field-absent");
+            json!({"error":error.name()})
+        };
+    }
+    record
+}
 
 #[derive(Default)]
 pub(super) struct Child {

@@ -51,6 +51,16 @@ of those must succeed. The missing dependency must fail before SPAWN.
 These are acceptance conditions pending replay. The upstream proof
 verification remains external.
 
+The same 31 cases compare physical witness zero across executions.
+Rust checks each bounded payload against the CKB WitnessArgs reader.
+The generated SDKs recover that witness from the measured transaction,
+then compare offsets, lengths and digests for all four owners. The
+`optional` case has an input field containing `other` and a present
+empty output field. The ordinary cases omit both fields. The truncated
+management witness must retain its raw bytes while all three table
+selections report malformed framing. The 65,536-byte cap covers these
+fixtures and introduces no new on-chain limit.
+
 The [comparison](compare.mjs) includes 100 paths and a separate missing
 verifier case in each series. Data2 reports the effects of changing the
 program identity. For the fixed series each native program gets the same
