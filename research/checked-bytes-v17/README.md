@@ -1,8 +1,21 @@
 # Force Bridge wire projections on Authoring v17
 
-**Pending execution.** The [candidate](programs/) overlays the [pinned
+**Cost gate failed.** The [candidate](programs/) overlays the [pinned
 application](source.rev) in a disposable directory. The existing default
 packages and deployment reports remain unchanged.
+
+At [1cc0aca7](https://github.com/CellScript-Labs/CellScript/commit/1cc0aca72963cfc32ae3f50d6d7341f0986e9873)
+both Data2 and fixed identities reproduced 37 accepts and 63 refusals
+across the 100 paired paths. The missing verifier exited with 5 before
+SPAWN. Both generated SDKs matched the bounded witness selections and
+child process observations. All 101 fixed comparisons preserved packed
+bytes, resolved inputs, Script identity and child measurements.
+
+The [per-case costs](cost.json) contain 309 increases across 74 fixed
+cases. Cycles increased on 63. The Bridge Type rose from 490,385 to
+588,366 cycles across 22 cases, with 311 parent ECALLs on each side.
+The comparison still exits unsuccessfully for any increase. Keep the
+existing implementation while these increases remain.
 
 * [Layout](programs/layout/src/main.cell) checks the lock interval and
   both neighboring optional fields before projecting the 20-byte prefix
@@ -21,8 +34,9 @@ packages and deployment reports remain unchanged.
 ## Reproduction
 
 Use a full checkout with the reference build from `scripts/upstream.sh`,
-Node 22, TypeScript and a CellScript checkout containing [compiler.rev](compiler.rev).
-Run `./research/checked-bytes-v17/replay.sh /path/to/CellScript`. The
+Node 22, TypeScript, a CellScript checkout containing [compiler.rev](compiler.rev)
+and a CKB SDK checkout containing [v5.1.0](https://github.com/nervosnetwork/ckb-sdk-rust/commit/1fbf3d4c9b35ef90bdb9e6621a8d26edde6325ce).
+Run `./research/checked-bytes-v17/replay.sh /path/to/CellScript /path/to/ckb-sdk-rust`. The
 script archives the source and compiler, refreshes only the candidate
 locks and writes the trial directory name before starting.
 
@@ -48,7 +62,7 @@ WAIT and checks the parent exit. The [generated SDK comparison](status.mjs)
 requires identical reviews in both modes, rejects a modified executable
 and refuses four dummy arguments. Nine cases must spawn a child, six
 of those must succeed. The missing dependency must fail before SPAWN.
-These are acceptance conditions pending replay. The upstream proof
+These checks passed on both sides of each series. The upstream proof
 verification remains external.
 
 The same 31 cases compare physical witness zero across executions.
@@ -63,7 +77,11 @@ fixtures and introduces no new on-chain limit.
 
 The [comparison](compare.mjs) includes 100 paths and a separate missing
 verifier case in each series. Data2 reports the effects of changing the
-program identity. For the fixed series each native program gets the same
+program identity. In 29 Lock cases the arguments bind the Light Script.
+The fixture reconstructs its Data2 hash from the corresponding ELF and
+checks all 72 argument bytes, including each deliberate field change.
+The two mixed cases keep the upstream Light identity. For the fixed
+series each native program gets the same
 synthetic Type and OutPoint across isolated VM contexts. In the native
 recipient burn, the asset commits to a Data2 Lock. The two runs use the
 same control Lock as that unexecuted identifier. The recipient program

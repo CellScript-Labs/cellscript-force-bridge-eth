@@ -4,12 +4,15 @@ set -euo pipefail
 lab=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$lab/../.." && pwd)
 compiler=$(realpath "${1:?supply the CellScript checkout containing compiler.rev}")
+sdk=$(realpath "${2:?supply a ckb-sdk-rust checkout containing v5.1.0}")
 mkdir -p "$repo/target"
 trial=$(mktemp -d "$repo/target/checked-bytes.XXXXXXXX")
 printf 'Pair evidence in %s\n' "$trial"
 stage="$trial/work"
 mkdir -p "$stage"/{host,compiler,after}
 trap 'rm -r -- "$stage"' EXIT
+mkdir "$stage/ckb-sdk-rust"
+git -C "$sdk" archive 1fbf3d4c9b35ef90bdb9e6621a8d26edde6325ce | tar -xf - -C "$stage/ckb-sdk-rust"
 git -C "$compiler" archive "$(cat "$lab/compiler.rev")" | tar -xf - -C "$stage/compiler"
 git -C "$repo" archive "$(cat "$lab/source.rev")" | tar -xf - -C "$stage/host"
 cp -r "$stage/host/programs" "$stage/after/"

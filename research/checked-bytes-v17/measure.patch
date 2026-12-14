@@ -26,8 +26,23 @@
 -        let dep = self.ctx.create_cell(tx_cell(&actor, Some(&light), 1000), proof.data.into());
 +        let dep = point(99);
 +        self.ctx.create_cell_with_out_point(dep.clone(), tx_cell(&actor, Some(&light), 1000), proof.data.into());
-@@ -463 +485,13 @@
+@@ -463 +485,29 @@
 -    json!({"exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),
++    // A native Data2 Lock commits to the current Light Script hash.
++    // Reconstruct it from the executable rather than trusting the input.
++    let mut light_binding = Value::Null;
++    if native && entry == "unlock" && std::env::var_os("FIXED_IDENTITIES").is_none()
++        && !matches!(case, "mixed" | "managed_mixed")
++    {
++        let elf = binary("light", true);
++        let light_args = if case == "wrong_light" { b"wrong".to_vec() } else { vec![] };
++        let light = script(&ckb_hash::blake2b_256(&elf), ScriptHashType::Data2, light_args);
++        let mut expected = args(light.calc_script_hash().as_slice());
++        match case { "contract" => expected[0] ^= 1, "token" => expected[20] ^= 1,
++            "wrong_light" => expected[40] ^= 1, _ => {} }
++        assert_eq!(subject.args().raw_data().as_ref(), expected.as_slice());
++        light_binding = json!({"elf":sha(&elf), "expected_args":sha(&expected)});
++    }
 +    let inputs: Vec<_> = tx.input_pts_iter().map(|point| {
 +        let (output, data) = ctx.get_cell(&point).unwrap();
 +        (hex::encode(output.as_slice()), hex::encode(data))
@@ -40,4 +55,5 @@
 +    })).collect();
 +    json!({"exit":exit,"cycles":trace.authoritative_cycles,"total":r.ok(),"vms":trace.vms.len(),"bytes":tx.data().as_slice().len(),
 +           "packed":hex::encode(tx.data().as_slice()),"inputs":inputs,"processes":processes,
++           "light_binding":light_binding,
 +           "elf_bytes":binary(entry,native).len(),"script_hash":hex::encode(subject.calc_script_hash().as_slice()),

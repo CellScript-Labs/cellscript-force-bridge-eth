@@ -11,14 +11,25 @@ const summaries = {}
 const increases = []
 function compare(series, entry, label, left, right) {
   const id = [series, entry, label].join('/')
-  for (const key of ['exit', 'vms', 'bytes', 'args_sha256', 'witness_sha256']) {
+  for (const key of ['exit', 'vms', 'bytes', 'witness_sha256']) {
     assert.equal(left[key], right[key], id + '/' + key)
   }
+  const commitsLight = series === 'data2' && entry === 'unlock' && !['mixed', 'managed_mixed'].includes(label)
+  if (!commitsLight) assert.equal(left.args_sha256, right.args_sha256, id + '/args_sha256')
   assert.equal(left.total === null, right.total === null)
   const totals = summaries[series][entry] ??= { cases: 0, cycles: [0, 0], instructions: [0, 0], ecalls: [0, 0] }
   totals.cases++
   for (const [index, side] of ['before', 'after'].entries()) {
     const row = [left, right][index]
+    if (commitsLight) {
+      const light = builds.filter(b => b.name === 'light' && b.side === side)
+      assert.equal(light.length, 2)
+      for (const image of light) {
+        assert.deepEqual(row.light_binding, { elf: image.elf, expected_args: row.args_sha256 }, id + '/light')
+      }
+    } else {
+      assert.equal(row.light_binding, null, id + '/light')
+    }
     const artifacts = builds.filter(b => b.name === entry && b.side === side)
     assert.deepEqual(artifacts.map(b => b.mode), ['compiled', 'independent'])
     assert.equal(row.processes.length, row.vms)
