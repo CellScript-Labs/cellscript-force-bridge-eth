@@ -224,14 +224,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, code: &[Vec<u8>]) -> Result<Value> 
         let mut stale = seed.clone();
         stale["outputs"][0]["type"]["args"] = json!(hex0x(&[0; 36]));
         sign(&mut stale, 0, &owner_key)?;
-        denied.push(deny(
-            net,
-            &stale,
-            "wrong light ID",
-            "Outputs[0].Type",
-            &ckb_hash_hex(&code[light_id]),
-            if light_id < 6 { -1 } else { 5 },
-        )?);
+        denied.push(deny(net, &stale, "wrong light ID", "Outputs[0].Type", &ckb_hash_hex(&code[light_id]), -1)?);
         sign(&mut seed, 0, &owner_key)?;
         let seed = commit(net, &seed, &format!("{name} bootstrap"))?;
 
@@ -275,25 +268,11 @@ fn run(net: &mut CkbDevnet, genesis: &Value, code: &[Vec<u8>]) -> Result<Value> 
         let mut corrupt = proof.smt.clone();
         corrupt[4] ^= 1;
         wrong["witnesses"][0] = json!(hex0x(&witness(&lock_payload(0, &proof.spv, &[0], &corrupt))));
-        denied.push(deny(
-            net,
-            &wrong,
-            "invalid header commitment",
-            "Inputs[0].Lock",
-            &ckb_hash_hex(&code[lock_id]),
-            if lock_id == 0 { -1 } else { 1 },
-        )?);
+        denied.push(deny(net, &wrong, "invalid header commitment", "Inputs[0].Lock", &ckb_hash_hex(&code[lock_id]), -1)?);
         let mut excess = mint.clone();
         excess["outputs_data"][0] = json!(hex0x(&[93u128.to_le_bytes().as_slice(), EXTRA].concat()));
         sign(&mut excess, 1, &owner_key)?;
-        denied.push(deny(
-            net,
-            &excess,
-            "excess mint",
-            "Inputs[0].Lock",
-            &ckb_hash_hex(&code[lock_id]),
-            if lock_id == 0 { -1 } else { 5 },
-        )?);
+        denied.push(deny(net, &excess, "excess mint", "Inputs[0].Lock", &ckb_hash_hex(&code[lock_id]), -1)?);
         let mint = commit(net, &mint, &format!("{name} mint"))?;
 
         let receipt = asset(code, recipient_id, &[]);
@@ -308,14 +287,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, code: &[Vec<u8>]) -> Result<Value> 
         let mut mismatch = burn.clone();
         mismatch["outputs_data"][0] = json!(hex0x(&burn_data(&code_hash, &arguments, 91, 1)));
         sign(&mut mismatch, 0, &recipient_key)?;
-        denied.push(deny(
-            net,
-            &mismatch,
-            "burn discrepancy",
-            "Outputs[0].Type",
-            &ckb_hash_hex(&code[recipient_id]),
-            if recipient_id < 6 { -1 } else { 5 },
-        )?);
+        denied.push(deny(net, &mismatch, "burn discrepancy", "Outputs[0].Type", &ckb_hash_hex(&code[recipient_id]), -1)?);
         sign(&mut burn, 0, &recipient_key)?;
         let burn = commit(net, &burn, &format!("{name} burn"))?;
 
@@ -338,7 +310,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, code: &[Vec<u8>]) -> Result<Value> 
             "not the bridge owner",
             "Inputs[0].Type",
             &ckb_hash_hex(&code[bridge_id]),
-            if bridge_id < 6 { -1 } else { 5 },
+            -1,
         )?);
         sign(&mut manage, 1, &owner_key)?;
         let manage = commit(net, &manage, &format!("{name} manage"))?;

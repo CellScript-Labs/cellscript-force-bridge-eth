@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 
-const previous = '7a1d271f77882626b7a6b845ee737478604e04c2'
+const previous = '565bc685a34027bdb69127c5aacd279d39fdaa22'
 function study(commit) {
   const read = file => commit ? execFileSync('git',['show',commit+':'+file],{encoding:'utf8'}) :
     readFileSync(file,'utf8')
@@ -20,7 +20,7 @@ function study(commit) {
 }
 const old = study(previous), current = study()
 assert.deepEqual(current.reference,old.reference)
-assert.equal(old.entries.unlock.trusted_verifier.adapter,'hex4-v1')
+assert.equal(old.entries.unlock.trusted_verifier.adapter,'no-args-v1')
 assert.equal(current.entries.unlock.trusted_verifier.adapter,'no-args-v1')
 assert.equal(current.entries.unlock.trusted_verifier.code_hash,old.entries.unlock.trusted_verifier.code_hash)
 assert.equal(current.missing_verifier.exit,old.missing_verifier.exit)
@@ -32,6 +32,7 @@ function costs(study,name) {
     totalGroupCycles:rows.reduce((s,r)=>s+r.cycles,0), stack:peak('max_vm_stack'), touched:peak('sum_vm_touched')}
 }
 const entries = {}
+let correctedExits = 0
 for (const name of Object.keys(current.entries)) {
   entries[name]={before:costs(old,name),after:costs(current,name),cases:0,changedArgs:0}
 }
@@ -39,9 +40,12 @@ for (const [id, row] of current.index) {
   const baseline = old.index.get(id)
   assert.deepEqual(row.reference,baseline.reference,id)
   assert.deepEqual(row.rust_data2,baseline.rust_data2,id)
-  for (const key of ['witness_sha256','exit','vms','bytes']) {
+  for (const key of ['witness_sha256','vms','bytes']) {
     assert.equal(row.native[key],baseline.native[key],id+' '+key)
   }
+  assert.equal(row.native.exit, row.reference.exit, id+' numeric exit')
+  assert.equal(row.native.exit === 0, baseline.native.exit === 0, id+' verdict')
+  if (row.native.exit !== baseline.native.exit) correctedExits++
   const entry = entries[row.entry]
   entry.cases++
   // These Lock arguments include a concrete Light Script hash. Only the
@@ -51,5 +55,6 @@ for (const [id, row] of current.index) {
   assert.equal(changed,lightChanged,id+' unexpected Script args change')
   if (changed) entry.changedArgs++
 }
-const report = {previous,from:old.compiler,to:current.compiler,entries}
+assert.equal(correctedExits,63)
+const report = {previous,correctedExits,from:old.compiler,to:current.compiler,entries}
 process.stdout.write(JSON.stringify(report,null,2)+'\n')

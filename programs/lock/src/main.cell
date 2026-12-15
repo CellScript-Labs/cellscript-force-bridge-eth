@@ -3,7 +3,14 @@
 // The original proof verifier is a separate, fail-closed CKB process.
 module force_bridge::settlement;
 
-use force_layout::{amount, envelope, is_token, token_hash, word};
+error SettlementError {
+    Rejected = -1,
+}
+
+use force_layout::{amount, MAX_AMOUNT, covers_header, envelope, is_token, token_hash, PROOF_BYTES, PROOF_START, ARGS_START, mint_mode};
+
+const TYPE_ID_START: u64 = ARGS_START + 40;
+const SCRIPT_SIZE: u64 = TYPE_ID_START + 32;
 
 // Decode only the RLP coordinates needed for local policy. Canonical
 // Ethereum header, log and trie validation remain with the proof process.
@@ -13,28 +20,31 @@ fn octet(at: u64) -> u64 {
 
 fn big(at: u64, count: u64) -> u64 {
     let mut value: u64 = 0;
+    let tape = source::group_input(0);
     for i in 0..count {
-        value = value * 256 + octet(at + i);
+        value = value * 256 + witness::byte(tape, at + i);
     }
     return value;
 }
 
+// An RLP tag has one of two length bases (string or list).
 fn body(at: u64) -> u64 {
     let tag = octet(at);
     if tag < 128 { return at; }
-    if tag <= 183 { return at + 1; }
-    if tag < 192 { return at + 1 + tag - 183; }
-    if tag <= 247 { return at + 1; }
-    return at + 1 + tag - 247;
+    let limit: u64 = if tag < 192 { 183 } else { 247 };
+    if tag <= limit { return at + 1; }
+    return at + 1 + (tag - limit);
 }
 
 fn following(at: u64) -> u64 {
     let tag = octet(at);
-    if tag < 128 { return at + 1; }
-    if tag <= 183 { return at + 1 + tag - 128; }
-    if tag < 192 { return body(at) + big(at + 1, tag - 183); }
-    if tag <= 247 { return at + 1 + tag - 192; }
-    return body(at) + big(at + 1, tag - 247);
+    let first = at + 1;
+    if tag < 128 { return first; }
+    let base: u64 = if tag < 192 { 128 } else { 192 };
+    let size = tag - base;
+    if size <= 55 { return first + size; }
+    let width = size - 55;
+    return first + width + big(first, width);
 }
 
 fn field(list: u64, index: u64) -> u64 {
@@ -44,9 +54,10 @@ fn field(list: u64, index: u64) -> u64 {
 }
 
 fn address_matches(raw: u64, offset: u64) -> bool {
-    let item = source::group_input(0);
+    let input = source::group_input(0);
+    let start = ARGS_START + offset;
     for i in 0..20 {
-        if ckb::cell_lock_u8(item, 53 + offset + i) != octet(raw + i) { return false; }
+        if ckb::cell_lock_u8(input, start + i) != octet(raw + i) { return false; }
     }
     return true;
 }
@@ -54,11 +65,11 @@ fn address_matches(raw: u64, offset: u64) -> bool {
 fn anchored(dep: u64, header: u64) -> bool {
     let input = source::group_input(0);
     let cell = source::cell_dep(dep);
-    if ckb::cell_lock_size(input) != 125 || ckb::cell_data_size(cell) != 48 { return false; }
+    if ckb::cell_lock_size(input) != SCRIPT_SIZE || ckb::cell_data_size(cell) != 48 { return false; }
     if !ckb::cell_has_type(cell) { return false; }
     let identity = ckb::cell_type_hash(cell).0;
     for i in 0..32 {
-        if ckb::cell_lock_u8(input, 93 + i) != identity[i] as u64 { return false; }
+        if ckb::cell_lock_u8(input, TYPE_ID_START + i) != identity[i] as u64 { return false; }
     }
     let number = field(header, 8);
     let start = body(number);
@@ -77,10 +88,17 @@ fn quantity(at: u64) -> u128 {
     return high * 4294967296 * 4294967296 + big(at + 24, 8) as u128;
 }
 
+struct ReplayPoint has fixed, serializable {
+    tx: Hash,
+    index: u32,
+}
+
 fn replay_bound(at: u64) -> bool {
-    if big(at + 24, 8) != 36 { return false; }
-    let tx = Hash::from_bytes(witness::bytes32(source::group_input(0), at + 32));
-    let index = word(at + 64);
+    if big(at + 24, 8) != encoded_size::<ReplayPoint>() { return false; }
+    let tape = source::group_input(0);
+    let start = at + 32;
+    let tx = witness::view_at::<ReplayPoint>(tape, start).tx;
+    let index = witness::view_at::<ReplayPoint>(tape, start).index as u64;
     let inputs = ckb::cell_count(source::input(0));
     for i in 0..inputs {
         let item = source::input(i);
@@ -105,9 +123,11 @@ fn pay(data: u64, token: Hash) -> bool {
     let outputs = ckb::cell_count(source::output(0));
     for i in 0..outputs {
         if is_token(i, token) {
-            let value = amount(i);
-            minted += value;
             let item = source::output(i);
+            if ckb::cell_data_size(item) < 16 { return false; }
+            let value = amount(i);
+            if value > MAX_AMOUNT - minted { return false; }
+            minted += value;
             if ckb::cell_lock_hash(item) == recipient {
                 if received != 0 || ckb::cell_data_size(item) != size + 16 { return false; }
                 if size != 0 && ckb::cell_data_blake2b_span(item, 16, size) != witness::blake2b_span(witness, extra + 32, size) {
@@ -120,16 +140,16 @@ fn pay(data: u64, token: Hash) -> bool {
     return minted == locked && received >= locked - fee;
 }
 
-fn settlement(token: Hash) -> bool {
-    // Bytes in MintTokenWitness.spv_proof start at absolute byte 45.
-    let proof = 45;
-    let indices = 20 + word(32);
-    if word(indices) != 1 || word(proof) != word(41) || word(proof + 4) != 24 { return false; }
-    let header = proof + word(proof + 16) + 4;
-    if !anchored(octet(indices + 4), header) { return false; }
-    let receipt = proof + word(proof + 12) + 4;
+fn settlement(token: Hash, indices: u64) -> bool {
+    let proof = PROOF_START;
+    let tape = source::group_input(0);
+    if witness::u32_le(tape, indices) != 1 || witness::u32_le(tape, proof) != witness::u32_le(tape, PROOF_BYTES)
+        || witness::u32_le(tape, proof + 4) != 24 { return false; }
+    let header = proof + witness::u32_le(tape, proof + 16) + 4;
+    if !anchored(witness::byte(tape, indices + 4), header) { return false; }
+    let receipt = proof + witness::u32_le(tape, proof + 12) + 4;
     let logs = field(receipt, 3);
-    let log = field(logs, witness::u64_le(source::group_input(0), proof + 24));
+    let log = field(logs, witness::u64_le(tape, proof + 24));
     let address = body(log);
     if !address_matches(body(address), 0) { return false; }
     let topics = following(address);
@@ -145,7 +165,7 @@ fn authenticate() -> bool {
     for i in 0..deps {
         if ckb::cell_data_hash_field(source::cell_dep(i)) == code {
             // The upstream entry reads the original witness, ignoring argv.
-            ckb::trusted_spawn_wait_cell_dep_no_args(i, Hash::from_bytes(b"\x7a\x80\xa7\x0d\x5c\xad\x63\x9e\x4a\xd8\x6c\xcb\x7b\xbc\x22\x28\x54\x4f\xae\xea\x8c\xc3\x17\xa3\x39\x0f\x20\x38\x8c\x28\x65\xd3"));
+            require ckb::trusted_spawn_wait_cell_dep_no_args(i, Hash::from_bytes(b"\x7a\x80\xa7\x0d\x5c\xad\x63\x9e\x4a\xd8\x6c\xcb\x7b\xbc\x22\x28\x54\x4f\xae\xea\x8c\xc3\x17\xa3\x39\x0f\x20\x38\x8c\x28\x65\xd3")) else SettlementError::Rejected;
             return true;
         }
     }
@@ -153,14 +173,17 @@ fn authenticate() -> bool {
 }
 
 pub lock unlock() {
-    require envelope();
+    require covers_header() else SettlementError::Rejected;
+    let indices = envelope();
+    require indices != 0 else SettlementError::Rejected;
     let token = token_hash(ckb::current_script_hash());
-    if octet(40) == 0 {
-        require settlement(token);
+    if mint_mode() == 0 {
+        require settlement(token, indices) else SettlementError::Rejected;
+        // Missing verifier code is a deployment error.
         require authenticate();
     } else {
         let outputs = ckb::cell_count(source::output(0));
-        for i in 0..outputs { require !is_token(i, token); }
+        for i in 0..outputs { require !is_token(i, token) else SettlementError::Rejected; }
     }
     true
 }

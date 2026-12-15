@@ -2,7 +2,7 @@
 
 ## Witness and Script arguments · #149, #150 and #155
 
-The [v17 comparison](research/checked-bytes-v17/) uses one Mint header for both groups and projects replay transaction hash and index separately. The Light Client checks the Type argument width before reading the first input OutPoint. The candidate keeps the original no-argument verifier. Per-case costs, numeric exits and both SDK admission modes are pending.
+The [v17 comparison](research/checked-bytes-v17/) uses one Mint header for both groups and projects replay transaction hash and index separately. The Light Client checks the Type argument width before reading the first input OutPoint. The candidate keeps the original no-argument verifier. The default build now records [all 100 costs and exits](docs/results.json). FB-02 is resolved on these fixtures. The separate candidate SDK study remains scoped to its own pin.
 
 ## Authoring v16 · Migration evidence
 

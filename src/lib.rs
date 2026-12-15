@@ -48,7 +48,14 @@ pub fn compile(src: &str, name: &str, dir: &Utf8Path, diagnostics: CompilerDiagn
     assert_eq!(external, usize::from(lock));
     for p in plan {
         assert_eq!(p.codegen_coverage_status, "covered");
-        assert!(p.status == "trusted-external" || (p.status == "ckb-runtime" && p.on_chain_checked));
+        if p.category == "failure-abi" {
+            assert!(p.on_chain_checked);
+            assert_eq!(p.status, "checked");
+            let module = if lock { "settlement::SettlementError" } else { "types::BridgeError" };
+            assert_eq!(p.feature, format!("force_bridge::{module}::Rejected"));
+        } else {
+            assert!(p.status == "trusted-external" || (p.status == "ckb-runtime" && p.on_chain_checked));
+        }
     }
     let metadata = serde_json::to_value(&program.metadata).unwrap();
     let verifier = &metadata["runtime"]["trusted_external_verifiers"][0];

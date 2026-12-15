@@ -227,14 +227,13 @@ fn replay(report: &Value, research: bool) -> Result<()> {
         }
         let denied = t["denied"].as_array().context("denied")?;
         ensure!(denied.len() == 6);
-        let expected = |id: usize| if id < 6 { -1 } else { 5 };
         let controls = [
             ("unsigned seed", "Inputs[0].Lock", SECP.to_owned(), -2i8),
-            ("wrong light ID", "Outputs[0].Type", ckb_hash_hex(&code[light_id]), expected(light_id)),
-            ("invalid header commitment", "Inputs[0].Lock", ckb_hash_hex(&code[lock_id]), if lock_id == 0 { -1 } else { 1 }),
-            ("excess mint", "Inputs[0].Lock", ckb_hash_hex(&code[lock_id]), expected(lock_id)),
-            ("burn discrepancy", "Outputs[0].Type", ckb_hash_hex(&code[recipient_id]), expected(recipient_id)),
-            ("not the bridge owner", "Inputs[0].Type", ckb_hash_hex(&code[bridge_id]), expected(bridge_id)),
+            ("wrong light ID", "Outputs[0].Type", ckb_hash_hex(&code[light_id]), -1),
+            ("invalid header commitment", "Inputs[0].Lock", ckb_hash_hex(&code[lock_id]), -1),
+            ("excess mint", "Inputs[0].Lock", ckb_hash_hex(&code[lock_id]), -1),
+            ("burn discrepancy", "Outputs[0].Type", ckb_hash_hex(&code[recipient_id]), -1),
+            ("not the bridge owner", "Inputs[0].Type", ckb_hash_hex(&code[bridge_id]), -1),
         ];
         for (k, (label, source, id, exit)) in controls.into_iter().enumerate() {
             let control = &denied[k];

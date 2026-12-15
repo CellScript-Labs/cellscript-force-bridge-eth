@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "force_layout"
 version = "0.1.0"
-source_hash = "02a0c4a19e5dac3e6699bab8dbf8bd36c90ff7714639754a0efa71679ad79a69"
+source_hash = "02f214d04a3710b0f7cec57455a72dcf8753e8d0a4f2fac4e5eb0962f4f39279"
 compiler_requirement = "=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

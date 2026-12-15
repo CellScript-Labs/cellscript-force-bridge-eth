@@ -22,32 +22,32 @@ The four original bridge cases reach the same light-client hash assertion at `et
 
 [The paired driver](../tests/pair.rs) uses ckb-testtool 1.1.1, ckb-script 1.1.0 and ckb-vm 0.24.14 with a deterministic context and a 100,000,000-cycle script budget. Each semantic case runs three times. The main baseline selects the original Rust ELF with Data. The VM control selects that exact same ELF with Data2. The native column uses a separately compiled Data2 ELF. Changing the selected script updates its dependent identities. External sUDT remains the pinned Data program. Witness vector bytes are identical in every triplet. The extra native-recipient profile translates the represented owner to Data2 and compares with the original Data-owner policy. It is an asset migration comparison.
 
-The driver requires agreement between full script verification and the selected group's decision. It checks the exact binary hash on each observed VM generation, replays the scheduler for nonzero exits and compares stepped cycles with authoritative cycle counts. `total` is available only for successful transactions. A measured rejection includes the reference's panic path. The verifier rejects missing proof code in an additional native-only test. The public VM fixtures use synthetic reachable and intentionally invalid states. Node evidence covers actual funding and liveness.
+The driver checks numeric exits against Rust for every pair and requires agreement between full script verification and the selected group's decision. It checks the exact binary hash on each observed VM generation, replays the scheduler for nonzero exits and compares stepped cycles with authoritative cycle counts. `total` is available only for successful transactions. A measured rejection includes the reference's panic path. The verifier rejects missing proof code in an additional native-only test. The public VM fixtures use synthetic reachable and intentionally invalid states. Node evidence covers actual funding and liveness.
 
 | Selected entry and case | Accept / reject | Rust Data cycles | Rust Data2 cycles | Native Data2 cycles | Rust / native ELF bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Light creation | 5 / 5 | 141,937 | 141,924 | 10,936 | 33,712 / 3,360 |
-| Simple delayed owner | 7 / 4 | 132,491 | 132,484 | 9,342 | 33,712 / 2,376 |
-| Bridge fee | 6 / 16 | 242,276 | 242,196 | 49,160 | 50,096 / 17,088 |
-| Recipient burn | 7 / 12 | 233,212 | 233,118 | 35,614 | 58,288 / 15,616 |
-| Data2-owner burn | 4 / 4 | 233,212 | 233,118 | 35,614 | 58,288 / 15,616 |
-| Lock mint with bridge Type | 8 / 22 | 1,266,373 | 1,265,058 | 1,466,841 | 136,112 / 23,560 |
+| Light creation | 5 / 5 | 141,937 | 141,924 | 10,221 | 33,712 / 3,184 |
+| Simple delayed owner | 7 / 4 | 132,491 | 132,484 | 8,028 | 33,712 / 2,256 |
+| Bridge fee | 6 / 16 | 242,276 | 242,196 | 35,772 | 50,096 / 17,008 |
+| Recipient burn | 7 / 12 | 233,212 | 233,118 | 32,343 | 58,288 / 15,664 |
+| Data2-owner burn | 4 / 4 | 233,212 | 233,118 | 32,343 | 58,288 / 15,664 |
+| Lock mint with bridge Type | 8 / 22 | 1,266,373 | 1,265,058 | 1,457,639 | 136,112 / 22,416 |
 
-Counts span all cases for each entry. Cycle values show the named case. See [all rows](results.json) and [per-entry totals](metrics.json). The Lock's management case costs 163,073 / 163,045 / 20,608 cycles without spawning. Verified mint costs include the child. In `complete`, the entire transaction costs 1,630,410 Rust versus 1,518,350 native cycles, even though the Lock itself is slower. Transaction size rises from 3,291 to 3,328 bytes because the proof program needs another dependency.
+Counts span all cases for each entry. Cycle values show the named case. See [all rows](results.json) and [per-entry totals](metrics.json). The Lock's management case costs 163,073 / 163,045 / 20,079 cycles without spawning. Verified mint costs include the child. In `complete`, the entire transaction costs 1,630,410 Rust versus 1,503,882 native cycles, even though the Lock itself is slower. Transaction size rises from 3,291 to 3,328 bytes because the proof program needs another dependency.
 
 | Entry | Peak observed stack B, Rust / native | Maximum sum of touched page B, Rust / native |
 | --- | ---: | ---: |
-| Light | 2,800 / 1,712 | 573,440 / 12,288 |
+| Light | 2,800 / 1,808 | 573,440 / 12,288 |
 | Simple | 2,560 / 560 | 573,440 / 12,288 |
-| Bridge | 3,168 / 4,304 | 589,824 / 32,768 |
-| Either recipient profile | 3,104 / 4,448 | 598,016 / 28,672 |
+| Bridge | 3,168 / 4,208 | 589,824 / 32,768 |
+| Either recipient profile | 3,104 / 4,528 | 598,016 / 28,672 |
 | Lock | 7,472 / 7,472 | 679,936 / 716,800 |
 
 Stack is the largest entry-SP displacement observed after argv setup in any individual guest. The page metric sums touched guest pages across VM generations for one invocation, then takes the maximum across fixtures. Parent-only mint touches 36,864 bytes. Page coverage includes the guest image and mapped memory. No peak host RSS, simultaneous resident memory or independent heap high-water claim is made. Both Rust VM profiles have the same maxima in these samples.
 
-A code Cell with empty Lock args and no Type occupies ELF bytes plus 41 CKB. The five original programs total 311,920 bytes. All six native ELFs total 77,616 bytes, plus 136,112 bytes for the shared proof process. A fresh deployment of those seven programs needs 214,015 CKB before sUDT. A reusable compatible proof Cell avoids redeployment. Both paths also depend on the same 1,696-byte sUDT. Actual node trials use 100 CKB of headroom per code Cell and deploy all variants together for testing.
+A code Cell with empty Lock args and no Type occupies ELF bytes plus 41 CKB. The five original programs total 311,920 bytes. All six native ELFs total 76,192 bytes, plus 136,112 bytes for the shared proof process. A fresh deployment of those seven programs needs 212,591 CKB before sUDT. A reusable compatible proof Cell avoids redeployment. Both paths also depend on the same 1,696-byte sUDT. Actual node trials use 100 CKB of headroom per code Cell and deploy all variants together for testing.
 
-The original 20 core files total 1,092 nonblank lines and 40,738 bytes across five entry wrappers and five sets of lib, actions and adapter files. The three CellScript packages contain 369 nonblank lines and 14,729 bytes. Counts include comments and count the common layout and its checked witness helpers once. They exclude tests, generated schemas, common helper crates, the still-required Ethereum proof implementation, SDKs and build tooling. These are scoped maintenance measures, with no inference about total development effort.
+The original 20 core files total 1,092 nonblank lines and 40,738 bytes across five entry wrappers and five sets of lib, actions and adapter files. The three CellScript packages contain 766 nonblank lines and 32,582 bytes. Counts include comments and count the common layout and its checked witness helpers once. They exclude tests, generated schemas, common helper crates, the still-required Ethereum proof implementation, SDKs and build tooling. These are scoped maintenance measures, with no inference about total development effort.
 
 ## Shared witness and external process
 
@@ -60,21 +60,16 @@ the original code hash and calls it through the status-only
 [no-argument adapter](../programs/lock/Cell.toml). The child must
 return zero. The management path never calls this child.
 
-Compared with the [previous default build](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/7a1d271f77882626b7a6b845ee737478604e04c2/docs), all 100 native
-exits, transaction sizes, VM counts and witness digests matched. The
-[comparison](migration.json) also checks both Rust profiles field by
-field. The translated Lock embeds the deployed Light Script hash. Its
-arguments changed in 28 cases. Only `mixed` and `managed_mixed` retained
-the historical Light Script. In a full clone, run
-`node scripts/compare-default.mjs` and compare the result to the ledger.
+The [comparison](migration.json) checks both Rust profiles against the
+[prior default](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/tree/565bc685a34027bdb69127c5aacd279d39fdaa22/docs).
+Across 100 cases, transaction sizes, VM counts, witness digests and verdicts
+are unchanged. The 63 rejected cases now return −1, including the three
+failed child proofs. Missing proof code still returns 5 in its own deployment
+control. A runtime failure while evaluating a read retains its runtime exit.
 
-Six ELFs together shrank by 2,224
-bytes. The bridge Type grew by 360 bytes and its maximum touched pages
-increased by 4,096 bytes. The compiler and source both changed. This
-comparison measures their combined effect. The [authoring trial](../research/authoring-v16/)
-and [shared layout trial](../research/shared-layout/) have their own
-controls. The new deployment uses new code identities. Existing owners
-must assess each migration before spending a live Cell.
+The new Light Script hash changes the translated Lock arguments in 28
+cases. Only `mixed` and `managed_mixed` use the historical Light Script.
+Run `node scripts/compare-default.mjs` in a full clone to reproduce the ledger.
 
 ## Measuring the verifier transport
 
@@ -88,14 +83,14 @@ and the child VM ID. It reads the returned exit byte on resumption.
 The 31 [records](transport.json) show six successes and three child
 rejections with byte 255. The other 22 paths launched no child.
 
-For the complete mint, the native Lock group consumed 1,466,841 cycles.
+For the complete mint, the native Lock group consumed 1,457,639 cycles.
 
 | Component | Instructions | Instruction cycles | Synchronous syscall cycles | Syscalls |
 | --- | ---: | ---: | ---: | ---: |
-| Parent | 36,579 | 93,630 | 102,331 | 54 |
+| Parent | 33,087 | 84,726 | 102,319 | 48 |
 | Child | 668,333 | 1,231,731 | 820 | 13 |
 
-Scheduling and loading account for the remaining 38,329 cycles. Each
+Scheduling and loading account for the remaining 38,043 cycles. Each
 resource measurement comes from a clean run. The separately instrumented
 run must reproduce the same group exit and cycles. Its inspection reads
 are excluded from touched pages. The child still authenticates the

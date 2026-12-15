@@ -2,7 +2,11 @@
 // CKB-side policy for Nervos Force Bridge ETH, devnet configuration.
 module force_bridge::types;
 
-use force_layout::{amount, envelope, is_token, token_hash};
+error BridgeError {
+    Rejected = -1,
+}
+
+use force_layout::{amount, MAX_AMOUNT, covers_header, envelope, is_token, token_hash, light_id_matches_input, group_type_width, group_type_hash_at, mint_mode};
 
 fn authorized(owner: Hash) -> bool {
     let n = ckb::cell_count(source::input(0));
@@ -16,20 +20,10 @@ fn authorized(owner: Hash) -> bool {
 // The selected Lock is responsible for any update policy.
 pub action light() -> u64 {
     let copies = ckb::cell_count(source::group_output(0));
-    require copies <= 1;
+    require copies <= 1 else BridgeError::Rejected;
     if ckb::cell_count(source::group_input(0)) == 0 {
-        require copies == 1;
-        let item = source::group_output(0);
-        require ckb::cell_type_size(item) == 89;
-        let first = source::input(0);
-        let tx = ckb::input_out_point_tx_hash(first).0;
-        for i in 0..32 {
-            require ckb::cell_type_u8(item, 53 + i) == tx[i] as u64;
-        }
-        let index = ckb::input_out_point_index(first) as u64;
-        for j in 0..4 {
-            require ckb::cell_type_u8(item, 85 + j) == ((index >> (8 * j)) & 255);
-        }
+        require copies == 1 else BridgeError::Rejected;
+        require light_id_matches_input() else BridgeError::Rejected;
     }
     return 0;
 }
@@ -37,56 +31,50 @@ pub action light() -> u64 {
 pub action simple() -> u64 {
     if ckb::cell_count(source::group_input(0)) == 0 { return 0; }
     let item = source::group_input(0);
-    require ckb::cell_type_size(item) == 85;
-    require authorized(Hash::from_bytes(ckb::cell_type_args32(item)));
+    require group_type_width(ckb::cell_type_size(item), 32) else BridgeError::Rejected;
+    require authorized(Hash::from_bytes(ckb::cell_type_args32(item))) else BridgeError::Rejected;
     return 0;
-}
-
-fn matches_arg(offset: u64, actual: Hash) -> bool {
-    let item = source::group_input(0);
-    let raw = actual.0;
-    for i in 0..32 {
-        if ckb::cell_type_u8(item, 53 + offset + i) != raw[i] as u64 { return false; }
-    }
-    return true;
 }
 
 pub action bridge() -> u64 {
     let inputs = ckb::cell_count(source::group_input(0));
     if inputs == 0 { return 0; }
-    require inputs == 1;
+    require inputs == 1 else BridgeError::Rejected;
     let item = source::group_input(0);
-    require ckb::cell_type_size(item) == 117;
+    require group_type_width(ckb::cell_type_size(item), 64) else BridgeError::Rejected;
     let size = ckb::cell_data_size(item);
-    require size >= 32 && ckb::cell_data_u32_le(item, 0) == size;
-    require ckb::cell_data_u32_le(item, 4) == 12;
+    require size >= 32 && ckb::cell_data_u32_le(item, 0) == size else BridgeError::Rejected;
+    require ckb::cell_data_u32_le(item, 4) == 12 else BridgeError::Rejected;
     let offset = ckb::cell_data_u32_le(item, 8);
-    require size == offset + 16 && ckb::cell_data_u32_le(item, 12) == offset - 16;
+    require size == offset + 16 && ckb::cell_data_u32_le(item, 12) == offset - 16 else BridgeError::Rejected;
     let owner = ckb::cell_data_blake2b_span(item, 16, offset - 16);
-    require envelope();
-    if witness::byte(item, 40) != 0 {
-        require authorized(owner);
+    require covers_header() else BridgeError::Rejected;
+    require envelope() != 0 else BridgeError::Rejected;
+    if mint_mode() != 0 {
+        require authorized(owner) else BridgeError::Rejected;
         return 0;
     }
     let first = source::input(0);
-    require ckb::cell_type_hash(first) == ckb::current_script_hash();
+    require ckb::cell_has_type(first) else BridgeError::Rejected;
+    require ckb::cell_type_hash(first) == ckb::current_script_hash() else BridgeError::Rejected;
     let identity = ckb::cell_lock_hash(first);
-    require matches_arg(0, identity);
+    require group_type_hash_at(0, identity) else BridgeError::Rejected;
     let token = token_hash(identity);
-    require is_token(0, token);
-    require matches_arg(32, ckb::cell_lock_hash(source::output(0)));
+    require is_token(0, token) else BridgeError::Rejected;
+    require group_type_hash_at(32, ckb::cell_lock_hash(source::output(0))) else BridgeError::Rejected;
     let hi = ckb::cell_data_u64_le(item, offset + 8) as u128;
     let fee = hi * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, offset) as u128;
     let mut next: u64 = 1;
     if fee != 0 {
-        require is_token(1, token);
-        require ckb::cell_lock_hash(source::output(1)) == owner;
-        require amount(1) == fee;
+        require is_token(1, token) else BridgeError::Rejected;
+        require ckb::cell_lock_hash(source::output(1)) == owner else BridgeError::Rejected;
+        require ckb::cell_data_size(source::output(1)) >= 16 else BridgeError::Rejected;
+        require amount(1) == fee else BridgeError::Rejected;
         next = 2;
     }
     let outputs = ckb::cell_count(source::output(0));
     while next < outputs {
-        require !is_token(next, token);
+        require !is_token(next, token) else BridgeError::Rejected;
         next += 1;
     }
     return 0;
@@ -143,14 +131,22 @@ fn validate_burn(kind: u8) -> bool {
     for i in 0..inputs {
         let src = source::input(i);
         if ckb::cell_has_type(src) && ckb::cell_type_hash(src) == token {
+            if ckb::cell_data_size(src) < 16 { return false; }
             let top = ckb::cell_data_u64_le(src, 8) as u128;
-            before += top * 4294967296 * 4294967296 + ckb::cell_data_u64_le(src, 0) as u128;
+            let value = top * 4294967296 * 4294967296 + ckb::cell_data_u64_le(src, 0) as u128;
+            if value > MAX_AMOUNT - before { return false; }
+            before += value;
         }
     }
     let outputs = ckb::cell_count(source::output(0));
     let mut after: u128 = 0;
     for j in 0..outputs {
-        if is_token(j, token) { after += amount(j); }
+        if is_token(j, token) {
+            if ckb::cell_data_size(source::output(j)) < 16 { return false; }
+            let value = amount(j);
+            if value > MAX_AMOUNT - after { return false; }
+            after += value;
+        }
     }
     let top_amount = ckb::cell_data_u64_le(item, 132) as u128;
     let burn = top_amount * 4294967296 * 4294967296 + ckb::cell_data_u64_le(item, 124) as u128;
@@ -161,11 +157,11 @@ fn validate_burn(kind: u8) -> bool {
 
 // Distinct deployment identities prevent switching asset namespaces.
 pub action recipient() -> u64 {
-    require validate_burn(0);
+    require validate_burn(0) else BridgeError::Rejected;
     return 0;
 }
 
 pub action native_recipient() -> u64 {
-    require validate_burn(4);
+    require validate_burn(4) else BridgeError::Rejected;
     return 0;
 }

@@ -502,6 +502,7 @@ fn paired() {
                 );
                 assert_eq!(reference["exit"] == 0, expected, "{entry}/{case} reference");
                 assert_eq!(native["exit"] == 0, expected, "{entry}/{case} native");
+                assert_eq!(reference["exit"], native["exit"], "{entry}/{case}");
                 assert_eq!(reference["witness_sha256"], native["witness_sha256"]);
                 rows.push(json!({"entry":entry,"case":case,"reference":reference,"rust_data2":control,"native":native}));
             }

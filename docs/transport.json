@@ -1,18 +1,18 @@
 [
   {
     "case": "mint",
-    "cycles": 1466302,
+    "cycles": 1457100,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 93093,
-      "instructions": 36557,
+      "instruction_cycles": 84189,
+      "instructions": 33065,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102329,
-      "syscalls": 53
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102317,
+      "syscalls": 47
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -32,18 +32,18 @@
   },
   {
     "case": "complete",
-    "cycles": 1466841,
+    "cycles": 1457639,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 93630,
-      "instructions": 36579,
+      "instruction_cycles": 84726,
+      "instructions": 33087,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102331,
-      "syscalls": 54
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102319,
+      "syscalls": 48
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -63,18 +63,18 @@
   },
   {
     "case": "mixed",
-    "cycles": 1466841,
+    "cycles": 1457639,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 93630,
-      "instructions": 36579,
+      "instruction_cycles": 84726,
+      "instructions": 33087,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102331,
-      "syscalls": 54
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102319,
+      "syscalls": 48
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -94,18 +94,18 @@
   },
   {
     "case": "optional",
-    "cycles": 1466055,
+    "cycles": 1457197,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 92500,
-      "instructions": 36098,
+      "instruction_cycles": 83940,
+      "instructions": 32787,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102335,
-      "syscalls": 54
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102323,
+      "syscalls": 48
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -125,18 +125,18 @@
   },
   {
     "case": "split",
-    "cycles": 1466302,
+    "cycles": 1457100,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 93093,
-      "instructions": 36557,
+      "instruction_cycles": 84189,
+      "instructions": 33065,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102329,
-      "syscalls": 53
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102317,
+      "syscalls": 47
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -156,50 +156,50 @@
   },
   {
     "case": "manage",
-    "cycles": 20608,
+    "cycles": 20079,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 14762,
-      "instructions": 6618,
+      "instruction_cycles": 14519,
+      "instructions": 6478,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
       "synchronous_syscall_cycles": 24,
       "syscalls": 7
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "managed_mixed",
-    "cycles": 20608,
+    "cycles": 20079,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 14762,
-      "instructions": 6618,
+      "instruction_cycles": 14519,
+      "instructions": 6478,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
       "synchronous_syscall_cycles": 24,
       "syscalls": 7
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "height_boundary",
-    "cycles": 1466302,
+    "cycles": 1457100,
     "exit": 0,
     "parent": {
-      "instruction_cycles": 93093,
-      "instructions": 36557,
+      "instruction_cycles": 84189,
+      "instructions": 33065,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102329,
-      "syscalls": 53
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102317,
+      "syscalls": 47
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -219,98 +219,98 @@
   },
   {
     "case": "wrong_replay",
-    "cycles": 60630,
-    "exit": 5,
+    "cycles": 58555,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 54291,
-      "instructions": 22611,
+      "instruction_cycles": 52482,
+      "instructions": 21891,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 3968,
-      "synchronous_syscall_cycles": 517,
-      "syscalls": 21
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4016,
+      "synchronous_syscall_cycles": 537,
+      "syscalls": 19
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "unconfirmed",
-    "cycles": 33039,
-    "exit": 5,
+    "cycles": 30410,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 26929,
-      "instructions": 11243,
+      "instruction_cycles": 24566,
+      "instructions": 10475,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 288,
-      "syscalls": 13
+      "synchronous_syscall_cycles": 308,
+      "syscalls": 11
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "underpay",
-    "cycles": 91654,
-    "exit": 5,
+    "cycles": 83716,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 85135,
-      "instructions": 34961,
+      "instruction_cycles": 77495,
+      "instructions": 32167,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 697,
-      "syscalls": 43
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 685,
+      "syscalls": 37
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "truncated_anchor",
-    "cycles": 21851,
-    "exit": 5,
+    "cycles": 21080,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 15895,
-      "instructions": 7194,
+      "instruction_cycles": 15374,
+      "instructions": 6903,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 134,
+      "synchronous_syscall_cycles": 170,
       "syscalls": 7
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "wrong_owner",
-    "cycles": 72232,
-    "exit": 5,
+    "cycles": 69678,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 65799,
-      "instructions": 27343,
+      "instruction_cycles": 63511,
+      "instructions": 26350,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 611,
-      "syscalls": 28
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 631,
+      "syscalls": 26
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "root",
-    "cycles": 1062607,
-    "exit": 1,
+    "cycles": 1053408,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 93050,
-      "instructions": 36536,
+      "instruction_cycles": 84149,
+      "instructions": 33045,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102329,
-      "syscalls": 53
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102317,
+      "syscalls": 47
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -330,18 +330,18 @@
   },
   {
     "case": "smt",
-    "cycles": 1062592,
-    "exit": 1,
+    "cycles": 1053393,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 93050,
-      "instructions": 36536,
+      "instruction_cycles": 84149,
+      "instructions": 33045,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102329,
-      "syscalls": 53
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102317,
+      "syscalls": 47
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -361,18 +361,18 @@
   },
   {
     "case": "receipt_leaf",
-    "cycles": 1364537,
-    "exit": 1,
+    "cycles": 1355338,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 93050,
-      "instructions": 36536,
+      "instruction_cycles": 84149,
+      "instructions": 33045,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 102329,
-      "syscalls": 53
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 102317,
+      "syscalls": 47
     },
-    "scheduler_and_loading": 38329,
+    "scheduler_and_loading": 38043,
     "transport": {
       "argc": 0,
       "argv": 0,
@@ -392,242 +392,242 @@
   },
   {
     "case": "wrong_index",
-    "cycles": 21851,
-    "exit": 5,
+    "cycles": 21080,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 15895,
-      "instructions": 7194,
+      "instruction_cycles": 15374,
+      "instructions": 6903,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 134,
+      "synchronous_syscall_cycles": 170,
       "syscalls": 7
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "wrong_light",
-    "cycles": 24849,
-    "exit": 5,
+    "cycles": 22261,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 18869,
-      "instructions": 7986,
+      "instruction_cycles": 16547,
+      "instructions": 7248,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 158,
-      "syscalls": 10
+      "synchronous_syscall_cycles": 178,
+      "syscalls": 8
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "contract",
-    "cycles": 37326,
-    "exit": 5,
+    "cycles": 34555,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 31070,
-      "instructions": 12585,
+      "instruction_cycles": 28565,
+      "instructions": 11734,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 434,
-      "syscalls": 16
+      "synchronous_syscall_cycles": 454,
+      "syscalls": 14
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "token",
-    "cycles": 43678,
-    "exit": 5,
+    "cycles": 41596,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 37422,
-      "instructions": 15607,
+      "instruction_cycles": 35606,
+      "instructions": 15021,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 434,
-      "syscalls": 16
+      "synchronous_syscall_cycles": 454,
+      "syscalls": 14
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "wrong_total",
-    "cycles": 91441,
-    "exit": 5,
+    "cycles": 83663,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 84922,
-      "instructions": 34836,
+      "instruction_cycles": 77442,
+      "instructions": 32138,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 697,
-      "syscalls": 43
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 685,
+      "syscalls": 37
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "extra_mismatch",
-    "cycles": 85351,
-    "exit": 5,
+    "cycles": 80277,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 78870,
-      "instructions": 32966,
+      "instruction_cycles": 74076,
+      "instructions": 31174,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 659,
-      "syscalls": 38
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 665,
+      "syscalls": 34
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "duplicate",
-    "cycles": 97823,
-    "exit": 5,
+    "cycles": 87506,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 91264,
-      "instructions": 36589,
+      "instruction_cycles": 81263,
+      "instructions": 33084,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 737,
-      "syscalls": 49
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 707,
+      "syscalls": 41
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "short_data",
-    "cycles": 75091,
-    "exit": 3,
+    "cycles": 71390,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 68638,
-      "instructions": 28050,
+      "instruction_cycles": 65209,
+      "instructions": 26710,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 631,
-      "syscalls": 31
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 645,
+      "syscalls": 28
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "wrong_recipient",
-    "cycles": 83238,
-    "exit": 5,
+    "cycles": 75278,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 76727,
-      "instructions": 30491,
+      "instruction_cycles": 69069,
+      "instructions": 27686,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 689,
-      "syscalls": 38
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 673,
+      "syscalls": 32
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "wrong_proof_size",
-    "cycles": 20249,
-    "exit": 5,
+    "cycles": 19497,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 14293,
-      "instructions": 6875,
+      "instruction_cycles": 13827,
+      "instructions": 6615,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
       "synchronous_syscall_cycles": 134,
       "syscalls": 5
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "bad_log",
-    "cycles": 38745,
-    "exit": 5,
+    "cycles": 35911,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 32425,
-      "instructions": 13015,
+      "instruction_cycles": 29857,
+      "instructions": 12125,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 498,
-      "syscalls": 17
+      "synchronous_syscall_cycles": 518,
+      "syscalls": 15
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "manage_mint",
-    "cycles": 22371,
-    "exit": 5,
+    "cycles": 20660,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 16509,
-      "instructions": 7282,
+      "instruction_cycles": 15092,
+      "instructions": 6765,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 3200,
-      "synchronous_syscall_cycles": 40,
-      "syscalls": 8
+      "synchronous_syscall_cycles": 32,
+      "syscalls": 7
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "manage_bad_envelope",
-    "cycles": 8519,
-    "exit": 5,
+    "cycles": 8165,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 2683,
-      "instructions": 619,
+      "instruction_cycles": 2615,
+      "instructions": 576,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 1904,
       "synchronous_syscall_cycles": 14,
       "syscalls": 3
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "manage_short",
-    "cycles": 6973,
-    "exit": 5,
+    "cycles": 6673,
+    "exit": -1,
     "parent": {
-      "instruction_cycles": 1151,
-      "instructions": 88,
+      "instruction_cycles": 1137,
+      "instructions": 81,
       "pages_bytes": 32768,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
       "stack": 1824,
       "synchronous_syscall_cycles": 0,
       "syscalls": 2
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   },
   {
     "case": "missing_verifier",
-    "cycles": 97765,
+    "cycles": 87935,
     "exit": 5,
     "parent": {
-      "instruction_cycles": 91216,
-      "instructions": 36395,
+      "instruction_cycles": 81684,
+      "instructions": 32556,
       "pages_bytes": 36864,
-      "sha256": "f2255b5929697e5418275cb5432cde472949d9531eeae5af1e69f8799041916e",
-      "stack": 4176,
-      "synchronous_syscall_cycles": 727,
-      "syscalls": 50
+      "sha256": "6d85a764376b25d6c7186555777b3fd032425f9eb93624fb7d3332baec1f676b",
+      "stack": 4224,
+      "synchronous_syscall_cycles": 715,
+      "syscalls": 44
     },
-    "scheduler_and_loading": 5822,
+    "scheduler_and_loading": 5536,
     "transport": null
   }
 ]

@@ -1,8 +1,8 @@
 # Force Bridge ETH in CellScript
 
-[Typed witness and Script arguments on v17](research/checked-bytes-v17/) cover the shared Mint header, replay OutPoint and Script identity checks in a candidate for all six entries. The VM and SDK comparisons await execution.
+The default v17 programs share a typed Mint header and replay OutPoint. They check Script identities through the [layout package](programs/layout/src/main.cell). Business failures use named errors with the original signed exit. The [SDK study](research/checked-bytes-v17/) has its own scope.
 
-[Signed replay on 0.40](research/checked-v17/) covers 6 entries and 200 proof records in each admission mode. Both modes passed 53 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
+[Earlier signed replay on 0.40](research/checked-v17/) covers 6 entries and 200 proof records in each admission mode. Both modes passed 53 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
 **[0.40 deployment](research/admission/)** · The two assurance modes rebuilt the same 14 signed transactions. The [shared layout](programs/layout/src/main.cell) checks the original witness. The Lock invokes the pinned Ethereum verifier without arguments.
 
@@ -33,12 +33,12 @@ The tests use the devnet sUDT supplied by upstream. Historical scripts use Data 
 
 ## Evidence
 
-* [100 paired cases](docs/results.json) agree on 37 accepts and 63 rejects. A third run of each case uses the identical Rust ELF in Data2 mode. All 63 rejection codes differ between Rust and CellScript. A separate native-only control rejects minting without the external proof process.
-* [Compiler evidence](docs/compiler.json) includes effect summaries, 200 ProofPlan records, zero strict issues and independent structural and typed checks. The mint verifier is an explicit trusted-external boundary.
+* [100 paired cases](docs/results.json) agree on 37 accepts and 63 rejects. A third run of each case uses the identical Rust ELF in Data2 mode. All 63 rejection codes now equal the upstream exit of −1. A separate native-only control rejects minting without the external proof process.
+* [Compiler evidence](docs/compiler.json) includes effect summaries, 237 ProofPlan records, zero strict issues and independent structural and typed checks. The mint verifier is an explicit trusted-external boundary.
 * [31 Lock traces](docs/transport.json) record the parent, verifier and scheduler separately. All nine SPAWN calls passed zero arguments. Six returned success and three rejected invalid proofs.
 * [The upstream test study](docs/METHOD.md) preserves 3/7 unmodified outcomes. Updating only one historical Light script hash in a disposable fixture gives 7/7, with the original contract code unchanged.
 * [Signed node evidence](docs/signed.json) covers 21 committed signed transactions after deployment and 18 rejected dry runs. Three paths exercise original, native and mixed contracts. Each path mints 100 units from a synthetic event, assigns 92 to the recipient and 8 to the fee owner, then burns 90 and returns 2. The proof commits to the actual local replay OutPoint and recipient.
-* [Dual admission](research/admission/README.md) uses the same compiler pin and signed deployment as the public replay. Both adapters reconstruct all 14 native and mixed transactions byte for byte. Seven original-only transactions serve as external-only controls.
+* [Dual admission](research/admission/README.md) records the previous default deployment. Both adapters reconstruct all 14 native and mixed transactions byte for byte. Seven original-only transactions serve as external-only controls.
 * [Measurements](docs/METHOD.md), [machine-readable metrics](docs/metrics.json) and [CellScript feedback](CELLSCRIPT_FEEDBACK.md) include the external proof cost, per-entry stack and page usage and the limits of each check.
 
 ## Reproduce
@@ -53,7 +53,7 @@ rustup toolchain install 1.97.1 --profile minimal --component rustfmt,clippy
 ./scripts/historical.sh
 ```
 
-The first command after toolchain setup builds the original scripts and the CellScript ELFs, checks all three frozen packages and compares every VM row and compiler record with the published evidence. The second replays the archived signed transactions and rejection controls offline after fetching the pinned CKB source. The third replays both assurance modes on the same deployment. The fourth rebuilds the original host tests and checks both fixture outcomes. CI runs the host study in its own job.
+The first command after toolchain setup builds the original scripts and the CellScript ELFs, checks all three frozen packages and compares every VM row and compiler record with the published evidence. The second replays the archived signed transactions and rejection controls offline after fetching the pinned CKB source. The third replays both assurance modes on the archived deployment. The fourth rebuilds the original host tests and checks both fixture outcomes. CI runs the host study in its own job.
 
 For a fresh node trial, supply an executable built from [the node pin](node/ckb.rev) using `CKB_BIN=/absolute/path/to/ckb ./scripts/node.sh`. Without that variable the script builds the pinned CKB source with Rust 1.95.0. It launches a disposable integration chain, generates ephemeral signing keys in memory, verifies the resulting receipts and prints the evidence directory. Repeated runs generate new wallet and transaction identities. No public RPC or account is used. See [the research replay](research/admission/README.md) for the additional compiler and SDK prerequisites.
 
