@@ -4,12 +4,18 @@
 application](source.rev) in a disposable directory. The existing default
 packages and deployment reports remain unchanged.
 
-At [1cc0aca7](https://github.com/CellScript-Labs/CellScript/commit/1cc0aca72963cfc32ae3f50d6d7341f0986e9873)
+At [b6cbf49a](https://github.com/CellScript-Labs/CellScript/commit/b6cbf49a0b373e8ba456c7d795afbe568fd09426)
 both Data2 and fixed identities reproduced 37 accepts and 63 refusals
 across the 100 paired paths. The missing verifier exited with 5 before
 SPAWN. Both generated SDKs matched the bounded witness selections and
 child process observations. All 101 fixed comparisons preserved packed
 bytes, resolved inputs, Script identity and child measurements.
+
+The [checked reader](programs/layout/src/checked.cell) derives the payload
+width with `encoded_size::<Hash>()`. The replay requires a byte-for-byte
+match with the compiler example. The aggregate costs and counters match
+the [earlier run](https://github.com/CellScript-Labs/cellscript-force-bridge-eth/blob/8d2960c047592b93983204e06839cf013e5fa56e/research/checked-bytes-v17/cost.json)
+on 1cc0aca7.
 
 The [cost report](cost.json) shows 14,657,723 group cycles for the control
 and 14,611,084 for the candidate. Both the original comparison and the
